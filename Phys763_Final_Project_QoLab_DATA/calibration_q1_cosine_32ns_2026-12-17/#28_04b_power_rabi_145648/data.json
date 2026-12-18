@@ -1,0 +1,27 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "opt_amp_prefactor": 0.9397541916138292,
+            "opt_amp": 0.4451282842152225,
+            "operation": "x180",
+            "success": true
+        },
+        "q2": {
+            "opt_amp_prefactor": 1.0777486941500072,
+            "opt_amp": 0.8612169993165526,
+            "operation": "x180",
+            "success": false
+        },
+        "q3": {
+            "opt_amp_prefactor": 1.0370030521165206,
+            "opt_amp": 0.6128480625276884,
+            "operation": "x180",
+            "success": false
+        }
+    },
+    "figures": {
+        "amplitude": "./figures.amplitude.png"
+    }
+}

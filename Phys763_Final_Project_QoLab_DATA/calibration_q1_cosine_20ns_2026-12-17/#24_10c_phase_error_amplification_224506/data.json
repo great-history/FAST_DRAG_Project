@@ -1,0 +1,24 @@
+{
+    "execution_diagnostics": {
+        "execution_report": "",
+        "stdout": "",
+        "stderr": ""
+    },
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "phase_correction_rad": 0.059000000000000004,
+            "rms_error": 0.05710848690662617,
+            "minimum_at_boundary": false,
+            "reference_state_mean": 0.5096274662828175,
+            "reference_valid": true,
+            "iq_reference_valid": true,
+            "success": true
+        }
+    },
+    "figures": {
+        "q1": "./figures.q1.png",
+        "q1_iq_references": "./figures.q1_iq_references.png"
+    }
+}

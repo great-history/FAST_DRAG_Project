@@ -1,0 +1,68 @@
+﻿# Editable input template. Copy is created in output/run_.../parameters.toml.
+# Times: us; ordinary frequencies: MHz; angles: rad.
+# Derived amplitudes, coefficients and quantum operators are calculated in Python.
+
+[qubit]
+n_levels = 4
+frequency_01 = 4417.0
+anharmonicity = -212.0
+detuning = 0.0
+drive_phase = 0.0
+T1 = 37.0
+Tphi = 20.0
+T2echo = 22.0
+n_photon = 0.02
+
+[pulse]
+pulse_type = "fast" # fast, raised_cosine, gaussian
+tp = 0.006
+padding = 0.00041
+rot_angle = 1.5707963267948966 # pi/2
+beta = 1.0
+
+[grid]
+delta_t = 0.000005 # 0.005 ns; tp and padding must be integer multiples
+
+[pulse_options.fast]
+Nbasis = 4
+sideband_intervals = [[194.0, 214.0], [450.0, 1000.0]]
+sideband_weights = [1.0, 0.2]
+
+[pulse_options.raised_cosine]
+
+[pulse_options.gaussian]
+sigma_over_tp = 0.25
+
+[spectrum]
+minimum = -1000.0
+maximum = 1000.0
+points = 2001
+
+[simulation]
+include_dissipation = true
+
+[simulation.solver_options]
+atol = 1e-10
+rtol = 1e-9
+max_step = 0.00006 # Internal solver step limit (us), independent of output delta_t
+store_states = true
+store_final_state = true
+
+[analysis]
+population_initial_state = "1"
+bloch_initial_states = ["0", "1"]
+s_fixed = 1.0
+beta_fixed = 1.0
+
+[scan]
+max_workers = 12
+
+[scan.amplitude_scale]
+minimum = 0.9
+maximum = 1.1
+points = 21
+
+[scan.beta]
+minimum = 0.0
+maximum = 2.0
+points = 101

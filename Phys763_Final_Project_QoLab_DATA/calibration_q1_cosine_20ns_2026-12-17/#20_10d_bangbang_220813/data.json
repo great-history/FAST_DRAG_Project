@@ -1,0 +1,43 @@
+{
+    "execution_diagnostics": {
+        "execution_report": "",
+        "stdout": "",
+        "stderr": ""
+    },
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "amplitude_factor": 0.9900000000000001,
+            "amplitude": 0.3663606899529304,
+            "rms_error": 0.06086596087797438,
+            "minimum_at_boundary": false,
+            "iq_reference_valid": true,
+            "success": true
+        },
+        "q2": {
+            "amplitude_factor": 1.0,
+            "amplitude": 0.3984209909311629,
+            "rms_error": 0.0559858646340672,
+            "minimum_at_boundary": false,
+            "iq_reference_valid": true,
+            "success": true
+        },
+        "q3": {
+            "amplitude_factor": 1.02,
+            "amplitude": 0.30139979940387085,
+            "rms_error": 0.06200540741512812,
+            "minimum_at_boundary": false,
+            "iq_reference_valid": true,
+            "success": true
+        }
+    },
+    "figures": {
+        "q1": "./figures.q1.png",
+        "q2": "./figures.q2.png",
+        "q3": "./figures.q3.png",
+        "q1_iq_references": "./figures.q1_iq_references.png",
+        "q2_iq_references": "./figures.q2_iq_references.png",
+        "q3_iq_references": "./figures.q3_iq_references.png"
+    }
+}

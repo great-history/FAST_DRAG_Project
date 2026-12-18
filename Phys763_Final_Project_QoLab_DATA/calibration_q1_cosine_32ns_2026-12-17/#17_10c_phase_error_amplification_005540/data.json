@@ -1,0 +1,15 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q2": {
+            "phase_correction_rad": -0.26999999999999996,
+            "rms_error": 0.4982557074434773,
+            "minimum_at_boundary": false,
+            "success": true
+        }
+    },
+    "figures": {
+        "q2": "./figures.q2.png"
+    }
+}

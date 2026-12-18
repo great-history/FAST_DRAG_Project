@@ -1,0 +1,14 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "error_per_clifford": 0.0014817164233700275,
+            "error_per_gate": 0.0007902487591306813,
+            "success": true
+        }
+    },
+    "figures": {
+        "amplitude": "./figures.amplitude.png"
+    }
+}

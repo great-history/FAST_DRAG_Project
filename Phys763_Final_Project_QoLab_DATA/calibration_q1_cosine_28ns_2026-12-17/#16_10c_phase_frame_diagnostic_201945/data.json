@@ -1,0 +1,18 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "diagnostic_results": {
+        "q1": {
+            "reset only": 0.111,
+            "native X90": 0.482,
+            "native Y90": 0.493,
+            "native X180": 0.804,
+            "X90 amp(1)": 0.458,
+            "static frame Y90": 0.487,
+            "dynamic frame X90": 0.471,
+            "dynamic frame Y90": 0.468
+        }
+    },
+    "figures": {
+        "q1": "./figures.q1.png"
+    }
+}

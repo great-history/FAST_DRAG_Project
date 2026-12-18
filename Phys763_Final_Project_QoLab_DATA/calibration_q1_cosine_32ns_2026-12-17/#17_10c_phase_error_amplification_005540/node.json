@@ -1,0 +1,181 @@
+{
+    "created_at": "2026-12-17T00:55:40-06:00",
+    "metadata": {
+        "description": "\nPHASE ERROR AMPLIFICATION (DRAG-L)\nScan the total frame correction per X90, keeping amplitude and DRAG alpha fixed.\nChronological sequence: [X90, X90, -X90, -X90]^N, Y90.\nMinimize mean((P1 - target_probability)**2) over N >= 1, as in the QuTiP notebook.\n\nPrerequisites: calibrated X90, drive frequency, binary readout and reset.\nPhase values are QUA oscillator-frame increments, not automatically the same sign\nas a QuTiP virtual-Z angle. Half the correction is applied before and half after\neach pulse, including the final Y90. Frames are reset for every shot.\nThe result is saved in qubit.extras[\"phase_correction_rad\"][operation]. Only these\nnew nodes consume it; ordinary xy.play() does not apply this correction.\n\nNode entry point in 1Q_calibrations; parameters, analysis and plotting live in\ncalibration_utils.phase_error_amplification.\nReference: https://arxiv.org/html/2402.17757v2#A7\n",
+        "run_start": "2026-12-17T00:54:21.628-06:00",
+        "run_end": "2026-12-17T00:55:40.502-06:00",
+        "type_of_execution": "node",
+        "status": "finished",
+        "name": "10c_phase_error_amplification",
+        "data_path": "2026-12-17/#17_10c_phase_error_amplification_005540"
+    },
+    "data": {
+        "parameters": {
+            "model": {
+                "multiplexed": false,
+                "use_state_discrimination": true,
+                "reset_type": "thermal",
+                "qubits": [
+                    "q2"
+                ],
+                "num_shots": 200,
+                "operation": "x90",
+                "max_repetitions": 20,
+                "min_phase_rad": -0.3,
+                "max_phase_rad": 0.3,
+                "phase_step_rad": 0.01,
+                "use_strict_timing": false,
+                "target_probability": 0.5,
+                "update_state": false,
+                "simulate": false,
+                "simulation_duration_ns": 50000,
+                "use_waveform_report": true,
+                "timeout": 120,
+                "load_data_id": null
+            },
+            "schema": {
+                "additionalProperties": false,
+                "properties": {
+                    "multiplexed": {
+                        "default": false,
+                        "description": "Whether to play control pulses, readout pulses and active/thermal reset at the same time for all qubits (True)\nor to play the experiment sequentially for each qubit (False). Default is False.",
+                        "title": "Multiplexed",
+                        "type": "boolean"
+                    },
+                    "use_state_discrimination": {
+                        "const": true,
+                        "default": true,
+                        "title": "Use State Discrimination",
+                        "type": "boolean"
+                    },
+                    "reset_type": {
+                        "default": "thermal",
+                        "enum": [
+                            "thermal",
+                            "active",
+                            "active_gef"
+                        ],
+                        "title": "Reset Type",
+                        "type": "string"
+                    },
+                    "qubits": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A list of qubit names which should participate in the execution of the node. Default is None.",
+                        "title": "Qubits"
+                    },
+                    "num_shots": {
+                        "default": 1000,
+                        "minimum": 1,
+                        "title": "Num Shots",
+                        "type": "integer"
+                    },
+                    "operation": {
+                        "default": "x90",
+                        "description": "Base calibrated +X90 operation; all axes use this same envelope.",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "max_repetitions": {
+                        "default": 20,
+                        "minimum": 1,
+                        "title": "Max Repetitions",
+                        "type": "integer"
+                    },
+                    "min_phase_rad": {
+                        "default": -0.3,
+                        "title": "Min Phase Rad",
+                        "type": "number"
+                    },
+                    "max_phase_rad": {
+                        "default": 0.3,
+                        "title": "Max Phase Rad",
+                        "type": "number"
+                    },
+                    "phase_step_rad": {
+                        "default": 0.01,
+                        "description": "Total per-pulse correction in radians; upper sweep bound is excluded.",
+                        "exclusiveMinimum": 0,
+                        "title": "Phase Step Rad",
+                        "type": "number"
+                    },
+                    "use_strict_timing": {
+                        "default": false,
+                        "title": "Use Strict Timing",
+                        "type": "boolean"
+                    },
+                    "target_probability": {
+                        "default": 0.5,
+                        "description": "Binary excited-state probability for an ideal equatorial state.",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "title": "Target Probability",
+                        "type": "number"
+                    },
+                    "update_state": {
+                        "default": true,
+                        "title": "Update State",
+                        "type": "boolean"
+                    },
+                    "simulate": {
+                        "default": false,
+                        "description": "Simulate the waveforms on the OPX instead of executing the program. Default is False.",
+                        "title": "Simulate",
+                        "type": "boolean"
+                    },
+                    "simulation_duration_ns": {
+                        "default": 50000,
+                        "description": "Duration over which the simulation will collect samples (in nanoseconds). Default is 50_000 ns.",
+                        "title": "Simulation Duration Ns",
+                        "type": "integer"
+                    },
+                    "use_waveform_report": {
+                        "default": true,
+                        "description": "Whether to use the interactive waveform report in simulation. Default is True.",
+                        "title": "Use Waveform Report",
+                        "type": "boolean"
+                    },
+                    "timeout": {
+                        "default": 120,
+                        "description": "Waiting time for the OPX resources to become available before giving up (in seconds). Default is 120 s.",
+                        "title": "Timeout",
+                        "type": "integer"
+                    },
+                    "load_data_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Optional QUAlibrate node run index for loading historical data. Default is None.",
+                        "title": "Load Data Id"
+                    }
+                },
+                "title": "Parameters",
+                "type": "object"
+            }
+        },
+        "outcomes": {
+            "q2": "successful"
+        },
+        "quam": "./quam_state"
+    },
+    "id": 17,
+    "parents": [
+        16
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "alpha": 0.020000000000000375,
+            "success": false
+        },
+        "q2": {
+            "alpha": -0.5151388000000013,
+            "success": false
+        },
+        "q3": {
+            "alpha": 0.0,
+            "success": false
+        }
+    },
+    "figures": {
+        "amplitude": "./figures.amplitude.png"
+    }
+}

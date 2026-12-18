@@ -1,0 +1,198 @@
+{
+    "created_at": "2026-12-18T02:41:36-06:00",
+    "metadata": {
+        "description": "\n        FAST-DRAG POWER RABI\nThis sequence involves repeatedly executing the qubit pulse (such as x180) 'N' times and\nmeasuring the state of the resonator across different qubit pulse amplitudes and number of pulses.\nBy doing so, the effect of amplitude inaccuracies is amplified, enabling a more precise measurement of the pi pulse\namplitude. The results are then analyzed to determine the qubit pulse amplitude suitable for the selected duration.\n\nPrerequisites:\n    - Having calibrated the mixer or the Octave (nodes 01a or 01b).\n    - Having calibrated the qubit frequency (node 03a_qubit_spectroscopy.py).\n    - FAST shape coefficients generated for node.parameters.duration_ns.\n    - The in-memory x90_DragFast operation is created before QUA generation.\n    - Having specified the desired flux point if relevant (qubit.z.flux_point).\n\nState update:\n    - The qubit pulse amplitude corresponding to the specified operation (x180, x90...)\n    (qubit.xy.operations[operation].amplitude).\n",
+        "run_start": "2026-12-18T02:41:24.251-06:00",
+        "run_end": "2026-12-18T02:41:36.828-06:00",
+        "type_of_execution": "node",
+        "status": "finished",
+        "name": "fast_power_rabi",
+        "data_path": "2026-12-18/#15_fast_power_rabi_024136"
+    },
+    "data": {
+        "parameters": {
+            "model": {
+                "multiplexed": false,
+                "use_state_discrimination": false,
+                "reset_type": "thermal",
+                "qubits": [
+                    "q1"
+                ],
+                "num_shots": 200,
+                "min_amp_factor": 0.0,
+                "max_amp_factor": 1.1,
+                "amp_factor_step": 0.05,
+                "operation": "x90_DragFast",
+                "max_number_pulses_per_sweep": 1,
+                "update_x90": false,
+                "duration_ns": null,
+                "variant": "L",
+                "reference_operation": "x90",
+                "simulate": false,
+                "simulation_duration_ns": 50000,
+                "use_waveform_report": true,
+                "timeout": 120,
+                "load_data_id": null
+            },
+            "schema": {
+                "additionalProperties": false,
+                "description": "Parameter set for ``fast_power_rabi``.",
+                "properties": {
+                    "multiplexed": {
+                        "default": false,
+                        "description": "Whether to play control pulses, readout pulses and active/thermal reset at the same time for all qubits (True)\nor to play the experiment sequentially for each qubit (False). Default is False.",
+                        "title": "Multiplexed",
+                        "type": "boolean"
+                    },
+                    "use_state_discrimination": {
+                        "default": false,
+                        "description": "Whether to use on-the-fly state discrimination and return the qubit 'state', or simply return the demodulated\nquadratures 'I' and 'Q'. Default is False.",
+                        "title": "Use State Discrimination",
+                        "type": "boolean"
+                    },
+                    "reset_type": {
+                        "default": "thermal",
+                        "description": "The qubit reset method to use. Must be implemented as a method of Quam.qubit. Can be \"thermal\", \"active\", or\n\"active_gef\". Default is \"thermal\".",
+                        "enum": [
+                            "thermal",
+                            "active",
+                            "active_gef"
+                        ],
+                        "title": "Reset Type",
+                        "type": "string"
+                    },
+                    "qubits": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A list of qubit names which should participate in the execution of the node. Default is None.",
+                        "title": "Qubits"
+                    },
+                    "num_shots": {
+                        "default": 50,
+                        "title": "Num Shots",
+                        "type": "integer"
+                    },
+                    "min_amp_factor": {
+                        "default": 0.0,
+                        "title": "Min Amp Factor",
+                        "type": "number"
+                    },
+                    "max_amp_factor": {
+                        "default": 2.0,
+                        "title": "Max Amp Factor",
+                        "type": "number"
+                    },
+                    "amp_factor_step": {
+                        "default": 0.05,
+                        "title": "Amp Factor Step",
+                        "type": "number"
+                    },
+                    "operation": {
+                        "const": "x90_DragFast",
+                        "default": "x90_DragFast",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "max_number_pulses_per_sweep": {
+                        "default": 1,
+                        "title": "Max Number Pulses Per Sweep",
+                        "type": "integer"
+                    },
+                    "update_x90": {
+                        "default": false,
+                        "title": "Update X90",
+                        "type": "boolean"
+                    },
+                    "duration_ns": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "FAST duration in ns; None uses the selected qubit's state length.",
+                        "title": "Duration Ns"
+                    },
+                    "variant": {
+                        "default": "L",
+                        "enum": [
+                            "L",
+                            "P"
+                        ],
+                        "title": "Variant",
+                        "type": "string"
+                    },
+                    "reference_operation": {
+                        "default": "x90",
+                        "enum": [
+                            "x90",
+                            "x180"
+                        ],
+                        "title": "Reference Operation",
+                        "type": "string"
+                    },
+                    "simulate": {
+                        "default": false,
+                        "description": "Simulate the waveforms on the OPX instead of executing the program. Default is False.",
+                        "title": "Simulate",
+                        "type": "boolean"
+                    },
+                    "simulation_duration_ns": {
+                        "default": 50000,
+                        "description": "Duration over which the simulation will collect samples (in nanoseconds). Default is 50_000 ns.",
+                        "title": "Simulation Duration Ns",
+                        "type": "integer"
+                    },
+                    "use_waveform_report": {
+                        "default": true,
+                        "description": "Whether to use the interactive waveform report in simulation. Default is True.",
+                        "title": "Use Waveform Report",
+                        "type": "boolean"
+                    },
+                    "timeout": {
+                        "default": 120,
+                        "description": "Waiting time for the OPX resources to become available before giving up (in seconds). Default is 120 s.",
+                        "title": "Timeout",
+                        "type": "integer"
+                    },
+                    "load_data_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Optional QUAlibrate node run index for loading historical data. Default is None.",
+                        "title": "Load Data Id"
+                    }
+                },
+                "title": "Parameters",
+                "type": "object"
+            }
+        },
+        "outcomes": {
+            "q1": "successful"
+        },
+        "quam": "./quam_state"
+    },
+    "id": 15,
+    "parents": [
+        14
+    ]
+}

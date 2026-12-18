@@ -1,0 +1,67 @@
+# Python caches and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local Python environments and build artifacts
+.venv/
+.venv-*/
+venv/
+env/
+*.egg-info/
+/build/
+/dist/
+
+# Jupyter checkpoints (keep the actual notebooks and their scientific outputs)
+.ipynb_checkpoints/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local credentials/configuration; retain example templates
+.env
+.env.*
+!.env.example
+!.env.template
+
+# LaTeX intermediate files (keep .tex, report PDFs, figures, and authored .bib)
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.nav
+*.snm
+*.vrb
+*Notes.bib
+
+# Course peer review and local temporary work
+peer_review/
+/tmp/
+.codex-remote-attachments/
+
+# Intentionally tracked: .ipynb, .py, .toml, uv.lock, .h5, .pkl,
+# .csv, .json, .png, and .pdf scientific artifacts.
+# State/wiring JSON snapshots are NOT blanket-ignored: review their contents
+# before publishing and remove private connection details where necessary.

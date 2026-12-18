@@ -1,0 +1,132 @@
+{
+    "created_at": "2026-12-17T01:21:31-06:00",
+    "metadata": {
+        "description": "Compare reset, native X/Y gates and static/dynamic frame rotation. No calibration updates.",
+        "run_start": "2026-12-17T01:21:06.500-06:00",
+        "run_end": "2026-12-17T01:21:31.963-06:00",
+        "type_of_execution": "node",
+        "status": "finished",
+        "name": "10c_phase_frame_diagnostic",
+        "data_path": "2026-12-17/#22_10c_phase_frame_diagnostic_012131"
+    },
+    "data": {
+        "parameters": {
+            "model": {
+                "multiplexed": false,
+                "use_state_discrimination": true,
+                "reset_type": "thermal",
+                "qubits": [
+                    "q2"
+                ],
+                "num_shots": 200,
+                "operation": "x90",
+                "y_operation": "y90",
+                "pi_operation": "x180",
+                "simulate": false,
+                "simulation_duration_ns": 50000,
+                "use_waveform_report": true,
+                "timeout": 120,
+                "load_data_id": null
+            },
+            "schema": {
+                "additionalProperties": false,
+                "properties": {
+                    "multiplexed": {
+                        "default": false,
+                        "description": "Whether to play control pulses, readout pulses and active/thermal reset at the same time for all qubits (True)\nor to play the experiment sequentially for each qubit (False). Default is False.",
+                        "title": "Multiplexed",
+                        "type": "boolean"
+                    },
+                    "use_state_discrimination": {
+                        "const": true,
+                        "default": true,
+                        "title": "Use State Discrimination",
+                        "type": "boolean"
+                    },
+                    "reset_type": {
+                        "const": "thermal",
+                        "default": "thermal",
+                        "title": "Reset Type",
+                        "type": "string"
+                    },
+                    "qubits": {
+                        "default": [
+                            "q2"
+                        ],
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Qubits",
+                        "type": "array"
+                    },
+                    "num_shots": {
+                        "default": 200,
+                        "minimum": 1,
+                        "title": "Num Shots",
+                        "type": "integer"
+                    },
+                    "operation": {
+                        "default": "x90",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "y_operation": {
+                        "default": "y90",
+                        "title": "Y Operation",
+                        "type": "string"
+                    },
+                    "pi_operation": {
+                        "default": "x180",
+                        "title": "Pi Operation",
+                        "type": "string"
+                    },
+                    "simulate": {
+                        "default": false,
+                        "description": "Simulate the waveforms on the OPX instead of executing the program. Default is False.",
+                        "title": "Simulate",
+                        "type": "boolean"
+                    },
+                    "simulation_duration_ns": {
+                        "default": 50000,
+                        "description": "Duration over which the simulation will collect samples (in nanoseconds). Default is 50_000 ns.",
+                        "title": "Simulation Duration Ns",
+                        "type": "integer"
+                    },
+                    "use_waveform_report": {
+                        "default": true,
+                        "description": "Whether to use the interactive waveform report in simulation. Default is True.",
+                        "title": "Use Waveform Report",
+                        "type": "boolean"
+                    },
+                    "timeout": {
+                        "default": 120,
+                        "description": "Waiting time for the OPX resources to become available before giving up (in seconds). Default is 120 s.",
+                        "title": "Timeout",
+                        "type": "integer"
+                    },
+                    "load_data_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Optional QUAlibrate node run index for loading historical data. Default is None.",
+                        "title": "Load Data Id"
+                    }
+                },
+                "title": "Parameters",
+                "type": "object"
+            }
+        },
+        "outcomes": {},
+        "quam": "./quam_state"
+    },
+    "id": 22,
+    "parents": [
+        21
+    ]
+}

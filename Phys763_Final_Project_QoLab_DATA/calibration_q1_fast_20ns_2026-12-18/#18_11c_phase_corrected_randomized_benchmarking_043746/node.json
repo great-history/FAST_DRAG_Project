@@ -1,0 +1,195 @@
+{
+    "created_at": "2026-12-18T04:37:46-06:00",
+    "metadata": {
+        "description": "RB using only a calibrated X90 envelope and frame-generated axes.\n180-degree operations are two corrected pi/2 pulses, including recovery gates.\nCompare correction on/off using the same seed and this same decomposition.\nRaw mode fits averaged I, NOT reference-normalized IQ. Reports EPC and an\napproximate mean pi/2 error; this is not an isolated X90 fidelity measurement.\nOptional state update stores a separate summary in extras.phase_corrected_rb.\n",
+        "run_start": "2026-12-18T04:36:53.865-06:00",
+        "run_end": "2026-12-18T04:37:46.298-06:00",
+        "type_of_execution": "node",
+        "status": "finished",
+        "name": "11c_phase_corrected_randomized_benchmarking",
+        "data_path": "2026-12-18/#18_11c_phase_corrected_randomized_benchmarking_043746"
+    },
+    "data": {
+        "parameters": {
+            "model": {
+                "multiplexed": false,
+                "use_state_discrimination": false,
+                "reset_type": "thermal",
+                "qubits": [
+                    "q1"
+                ],
+                "use_strict_timing": false,
+                "num_random_sequences": 100,
+                "num_shots": 100,
+                "max_circuit_depth": 1024,
+                "delta_clifford": 32,
+                "log_scale": true,
+                "seed": 12345,
+                "simulate": false,
+                "simulation_duration_ns": 50000,
+                "use_waveform_report": true,
+                "timeout": 600,
+                "load_data_id": null,
+                "operation": "x90",
+                "apply_phase_correction": false,
+                "phase_correction_rad": null,
+                "update_state": false
+            },
+            "schema": {
+                "additionalProperties": false,
+                "properties": {
+                    "multiplexed": {
+                        "default": false,
+                        "title": "Multiplexed",
+                        "type": "boolean"
+                    },
+                    "use_state_discrimination": {
+                        "default": false,
+                        "title": "Use State Discrimination",
+                        "type": "boolean"
+                    },
+                    "reset_type": {
+                        "default": "thermal",
+                        "enum": [
+                            "thermal",
+                            "active",
+                            "active_gef"
+                        ],
+                        "title": "Reset Type",
+                        "type": "string"
+                    },
+                    "qubits": {
+                        "default": [],
+                        "items": {
+                            "type": "string"
+                        },
+                        "title": "Qubits",
+                        "type": "array"
+                    },
+                    "use_strict_timing": {
+                        "default": false,
+                        "description": "Use strict timing in the QUA program. Default is False.",
+                        "title": "Use Strict Timing",
+                        "type": "boolean"
+                    },
+                    "num_random_sequences": {
+                        "default": 30,
+                        "minimum": 2,
+                        "title": "Num Random Sequences",
+                        "type": "integer"
+                    },
+                    "num_shots": {
+                        "default": 20,
+                        "minimum": 1,
+                        "title": "Num Shots",
+                        "type": "integer"
+                    },
+                    "max_circuit_depth": {
+                        "default": 512,
+                        "minimum": 4,
+                        "title": "Max Circuit Depth",
+                        "type": "integer"
+                    },
+                    "delta_clifford": {
+                        "default": 32,
+                        "minimum": 1,
+                        "title": "Delta Clifford",
+                        "type": "integer"
+                    },
+                    "log_scale": {
+                        "default": true,
+                        "description": "If True, use log scale depths: 1,2,4,8,16,32... up to max_circuit_depth. Default is True.",
+                        "title": "Log Scale",
+                        "type": "boolean"
+                    },
+                    "seed": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": 12345,
+                        "title": "Seed"
+                    },
+                    "simulate": {
+                        "default": false,
+                        "description": "Simulate the waveforms on the OPX instead of executing the program. Default is False.",
+                        "title": "Simulate",
+                        "type": "boolean"
+                    },
+                    "simulation_duration_ns": {
+                        "default": 50000,
+                        "description": "Duration over which the simulation will collect samples (in nanoseconds). Default is 50_000 ns.",
+                        "title": "Simulation Duration Ns",
+                        "type": "integer"
+                    },
+                    "use_waveform_report": {
+                        "default": true,
+                        "description": "Whether to use the interactive waveform report in simulation. Default is True.",
+                        "title": "Use Waveform Report",
+                        "type": "boolean"
+                    },
+                    "timeout": {
+                        "default": 600,
+                        "title": "Timeout",
+                        "type": "integer"
+                    },
+                    "load_data_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Optional QUAlibrate node run index for loading historical data. Default is None.",
+                        "title": "Load Data Id"
+                    },
+                    "operation": {
+                        "default": "x90",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "apply_phase_correction": {
+                        "default": true,
+                        "title": "Apply Phase Correction",
+                        "type": "boolean"
+                    },
+                    "phase_correction_rad": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Total correction per physical X90 in radians; None reads qubit.extras.",
+                        "title": "Phase Correction Rad"
+                    },
+                    "update_state": {
+                        "default": false,
+                        "title": "Update State",
+                        "type": "boolean"
+                    }
+                },
+                "title": "Parameters",
+                "type": "object"
+            }
+        },
+        "outcomes": {
+            "q1": "successful"
+        },
+        "quam": "./quam_state"
+    },
+    "id": 18,
+    "parents": [
+        17
+    ]
+}

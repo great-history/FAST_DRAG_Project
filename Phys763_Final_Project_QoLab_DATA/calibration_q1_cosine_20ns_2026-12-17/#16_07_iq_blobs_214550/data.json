@@ -1,0 +1,28 @@
+{
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "iw_angle": 0.02329257757892078,
+            "ge_threshold": 0.00131036161296097,
+            "rus_threshold": 0.0003634935941866262,
+            "readout_fidelity": 85.16,
+            "confusion_matrix": [
+                [
+                    0.8768,
+                    0.1232
+                ],
+                [
+                    0.1736,
+                    0.8264
+                ]
+            ],
+            "success": true
+        }
+    },
+    "figures": {
+        "iq_blobs": "./figures.iq_blobs.png",
+        "confusion_matrix": "./figures.confusion_matrix.png",
+        "histograms": "./figures.histograms.png"
+    }
+}

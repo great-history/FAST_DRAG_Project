@@ -1,0 +1,7 @@
+family,pulse_duration_ns,run,gate_error,EPC,compiler,phase_enabled,phase_rad,source
+Cosine DRAG,20,25,0.0003453624198964069,0.0007482852431088816,11c X90-envelope,True,0.059000000000000004,Phys763_Final_Project_QoLab_DATA\calibration_q1_cosine_20ns_2026-12-17\#25_11c_phase_corrected_randomized_benchmarking_225607
+Cosine DRAG,28,27,0.0006813526828435536,0.0014762641461610326,11c X90-envelope,False,0.0,Phys763_Final_Project_QoLab_DATA\calibration_q1_cosine_28ns_2026-12-17\#27_11c_phase_corrected_randomized_benchmarking_211550
+Cosine DRAG,32,60,0.000293640267642914,0.0005505755018304637,11a standard,,,Phys763_Final_Project_QoLab_DATA\calibration_q1_cosine_32ns_2026-12-17\#60_11a_single_qubit_randomized_benchmarking_190319
+FAST-DRAG,20,23,0.0006038693742874007,0.0013083836442893682,11c X90-envelope,False,0.0,Phys763_Final_Project_QoLab_DATA\calibration_q1_fast_20ns_2026-12-18\#23_11c_phase_corrected_randomized_benchmarking_045358
+FAST-DRAG,28,21,0.0006574647500214261,0.0014245069583797565,11c X90-envelope,True,0.0475,Phys763_Final_Project_QoLab_DATA\calibration_q1_fast_28ns_2026-12-18\#21_11c_phase_corrected_randomized_benchmarking_041656
+FAST-DRAG,32,22,0.0002514820038414907,0.0005448776749898965,11c X90-envelope,True,0.06399999999999996,Phys763_Final_Project_QoLab_DATA\calibration_q1_fast_32ns_2026-12-18\#22_11c_phase_corrected_randomized_benchmarking_033723

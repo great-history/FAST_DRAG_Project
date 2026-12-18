@@ -1,0 +1,28 @@
+{
+    "rb_implementation": {
+        "q1": {
+            "operation": "x90_DragFast",
+            "phase_correction_rad": 0.06399999999999996,
+            "correction_enabled": true,
+            "mean_pulses_per_clifford": 2.1666666666666665,
+            "pi_gates": "two_pi_over_two_pulses",
+            "identity_idle_ns": 32,
+            "pulse_length_ns": 32,
+            "amplitude": 0.10882741995415585,
+            "alpha": 0.10000000000000187,
+            "detuning": -20000.0
+        }
+    },
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "error_per_clifford": 0.0005448776749898965,
+            "error_per_gate": 0.0002514820038414907,
+            "success": true
+        }
+    },
+    "figures": {
+        "amplitude": "./figures.amplitude.png"
+    }
+}

@@ -1,0 +1,23 @@
+{
+    "execution_diagnostics": {
+        "execution_report": "",
+        "stdout": "",
+        "stderr": ""
+    },
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "amplitude_factor": 1.001,
+            "amplitude": 0.224041956121077,
+            "rms_error": 0.030867134929712072,
+            "minimum_at_boundary": false,
+            "iq_reference_valid": true,
+            "success": true
+        }
+    },
+    "figures": {
+        "q1": "./figures.q1.png",
+        "q1_iq_references": "./figures.q1_iq_references.png"
+    }
+}

@@ -1,0 +1,435 @@
+\documentclass[aps,prl,reprint,superscriptaddress,secnumarabic,floatfix]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{capt-of}
+\graphicspath{{report_images/}{output/pdf/report_images/}}
+% pdfTeX-specific setting; XeLaTeX does not define this primitive.
+\ifdefined\pdfminorversion
+  \pdfminorversion=7
+\fi
+\usepackage{xcolor}
+\usepackage{hyperref}
+\renewcommand{\thesection}{\Roman{section}}
+\hypersetup{hidelinks}
+
+\newcommand{\placeholder}[1]{\fbox{\begin{minipage}[c][1.05in][c]{0.92\linewidth}\centering\small\textit{#1}\end{minipage}}}
+
+\begin{document}
+\setcounter{secnumdepth}{2}
+
+\title{FAST-DRAG and Cosine-DRAG Single-Qubit Gates on a Qolab Transmon}
+\author{Shijie Fang}
+\affiliation{Phys763 Final Project}
+\date{December 2026}
+
+\begin{abstract}
+A high-performance single-qubit gate should combine high fidelity, fast execution, and robustness to perturbations. Fidelities of $0.999$ or higher have been demonstrated, but gate speed remains important because the qubit lifetime is finite: energy relaxation and coherence decay are characterized by $T_1$ and $T_2$, respectively, often on the scale of $10$--$100~\mu$s. Speed and gate errors trade off against one another, since short pulses have broad spectra that can drive leakage transitions in a weakly anharmonic transmon. In this final project, I compare the conventional, widely used cosine DRAG pulse with Fourier-ansatz spectrum-tuning DRAG (FAST-DRAG)~\cite{hyyppa}, using numerical simulations of a six-level model and experiments on the Qolab transmon platform~\cite{qolab}. In simulation, FAST-DRAG combines low leakage and low gate errors with a short optimal duration of approximately 8 ns in the latest duration scan; cosine DRAG reaches its minimum gate error near 11 ns. FAST-DRAG suppresses leakage more strongly in the short-duration regime. On hardware, the constraints discussed in Sec.~\ref{sec:discussion} limited my comparison to longer durations of 32, 28, and 20 ns. After systematic calibration (Sec.~\ref{sec:calibration}), both pulse families exhibit broadly comparable randomized-benchmarking (RB) performance, with estimated gate errors of the same order of magnitude. Based on the simulations, I expect their performance difference to increase below 10 ns; this short-pulse regime remains to be tested experimentally.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+Superconducting quantum circuits have developed from demonstrations of coherent control in individual Josephson-junction devices into programmable multiqubit processors. The transmon has played a central role in this development: increasing the ratio of Josephson to charging energy suppresses sensitivity to charge noise, while retaining sufficient nonlinearity to address individual transitions. Advances in materials, fabrication, microwave control, and circuit quantum electrodynamics have supported improvements in coherence, gate operations, and readout, as reviewed by Krantz \textit{et al.}~\cite{krantz2019} and Blais \textit{et al.}~\cite{blais2021}. However, the weak anharmonicity that accompanies the transmon design also creates a control challenge. As gate durations decrease, treating the device as an isolated two-level system becomes less accurate, making pulse shaping essential for fast operations.
+
+The resulting speed--infidelity trade-off is particularly severe for transmons. A shorter pulse must produce the same rotation angle in less time, so it generally requires a larger peak drive and has a wider frequency spectrum. Because the transmon is only weakly anharmonic, the spectral tail of a resonant pulse can overlap the neighboring $|e\rangle\leftrightarrow|f\rangle$ transition (see the pulse spectra in Fig.~1 of Ref.~\cite{hyyppa}). Population transferred there is leakage rather than an ordinary computational-subspace error; it can persist across subsequent gates and can be propagated by entangling operations. Fast gates can therefore lose fidelity even when their computational-space rotation is well calibrated.
+
+Derivative removal by adiabatic gate (DRAG) addresses this problem by adding a quadrature proportional to the derivative of the in-phase envelope, suppressing the drive spectrum near a selected leakage transition~\cite{motzoi}; see Eq.~\eqref{eq:drag} below. The underlying idea is destructive interference between the two quadratures in the frequency domain. With the Fourier convention $\widetilde\Omega(f)=\int\Omega(t)e^{-i2\pi ft}dt$ and the quadrature sign in Eq.~\eqref{eq:drag}, the spectrum of $\Omega_I-i\Omega_Q$ is $\widetilde\Omega_I(f)(1-2\pi\beta f/\alpha)$. For $\beta=1$, this factor vanishes at $f=\alpha/(2\pi)$, the leakage-transition detuning. The conjugate envelope $\Omega_I+i\Omega_Q$ instead has the factor $1+2\pi\beta f/\alpha$, with the notch at the opposite signed frequency. Equivalently, in angular-frequency notation the first factor is $1-\beta\omega/\alpha$, which vanishes at $\omega=\alpha$.
+
+The idea behind FAST-DRAG is to represent the in-phase envelope with a small Fourier-cosine ansatz and minimize its spectral weight over one or more frequency intervals. Combined with the DRAG quadrature, this spectral shaping aims to further suppress leakage and enable shorter pulse durations while maintaining low gate errors~\cite{hyyppa}. For fixed duration, basis size, frequency bands, and weights, the coefficients can be obtained in a single linear-system solve, simplifying pulse design relative to a lengthy experimental closed-loop optimization. The system follows from the Karush--Kuhn--Tucker (KKT) optimality conditions for constrained optimization; here these are the Lagrange-multiplier stationarity equations together with the pulse-area constraint (see Eq.~\eqref{eq:kkt}). This efficient coefficient calculation does not eliminate the need for experimental amplitude and phase calibration or possible refinement of the spectral-design parameters.
+
+Here I test how well this open-loop design transfers to a fixed Qolab platform. I compare cosine DRAG and FAST-DRAG with six-level QuTiP simulations and with matched X90-envelope RB measurements. The experiment includes duration-specific Power-Rabi amplitude calibration, phase-error amplification, bangbang refinement, and phase-corrected RB. There are three main questions I tried to answer for this project:
+\par\noindent\textbf{(i)} \textit{Does FAST-DRAG reduce simulated leakage and gate errors, and how does its optimal duration compare with that of cosine DRAG?}
+\par\noindent\textbf{(ii)} \textit{After systematic calibration, how do the two pulse families compare in hardware RB, and what improvement follows from phase correction?}
+\par\noindent\textbf{(iii)} \textit{Which hardware constraints prevent access to the simulated short-pulse regime, and what further calibration and measurement modules are needed to test it?}
+
+\section{Theory of FAST-DRAG}
+For a transmon capacitively coupled to a microwave drive, I use the weakly anharmonic oscillator model. Before making the rotating-wave approximation, its laboratory-frame Hamiltonian is
+\begin{equation*}
+\frac{H_{\mathrm{lab}}(t)}{\hbar}
+=\underbrace{\omega_q a^\dagger a+\frac{\alpha}{2}a^\dagger a^\dagger aa}_{\text{qubit}}
++\underbrace{\Omega_{\mathrm{rf}}(t)(a^\dagger+a)}_{\text{microwave drive}}.
+\end{equation*}
+Here the oscillator phase convention is chosen so that the capacitive drive couples to $a^\dagger+a$. The real microwave waveform is
+\begin{equation*}
+\begin{aligned}
+\Omega_{\mathrm{rf}}(t)={}&\Omega_I(t)\cos(\omega_d t+\varphi)+\Omega_Q(t)\sin(\omega_d t+\varphi),
+\end{aligned}
+\end{equation*}
+where $\Omega_I$ and $\Omega_Q$ are the in-phase and quadrature envelopes, $\omega_d$ is the drive angular frequency, and $\varphi$ includes the accumulated phase from virtual-$Z$ rotations. Transforming to the frame rotating at $\omega_d$ and applying the rotating-wave approximation gives
+\begin{equation}
+\begin{aligned}
+ \frac{H_{\mathrm{RW}}(t)}{\hbar}={}&\Delta n+\frac{\alpha}{2}n(n-1)\\
+ &+\frac12\bigl[(\Omega_I+i\Omega_Q)e^{-i\varphi}a^\dagger
+ +(\Omega_I-i\Omega_Q)e^{i\varphi}a\bigr],
+\end{aligned}
+\end{equation}
+where $n=a^\dagger a$, $\Delta\equiv\omega_q-\omega_d$ is the drive detuning, and $\alpha<0$ is the anharmonicity of the transmon qubit. The cosine reference is
+\begin{equation}
+ \Omega_I(t)=A[1-\cos(2\pi t/t_p)],\qquad \Omega_Q(t)=-\frac{\beta}{\alpha}\dot{\Omega}_I(t).
+\label{eq:drag}
+\end{equation}
+The area is initially set by $\int_0^{t_p}\Omega_I(t)\,dt=\theta$ with $\theta=\pi/2$ for X90.
+
+In Ref.~\cite{hyyppa}, the FAST in-phase envelope is expressed using the compact Fourier-cosine ansatz
+\begin{equation}
+\begin{aligned}
+ \Omega_I(t)&=\sum_{n=1}^{N}c_n g_n(t),\\
+ g_n(t)&=1-\cos(2\pi n t/t_p),\quad 0\le t\le t_p.
+\end{aligned}
+\end{equation}
+Here $N$ is the number of basis functions used, and the envelope is zero outside the pulse interval. Every basis function has area $t_p$ ($=\int_0^{t_p}dt\,g_n(t)$), so the rotation constraint is $\bm b^T\bm c=\theta/t_p$ with $\bm b=(1,\ldots,1)^T$. The finite-time Fourier transform is
+\begin{equation*}
+ \widetilde g_n(f)=\int_0^{t_p}g_n(t)e^{-i2\pi ft}\,dt,
+ \qquad \widetilde\Omega_I(f)=\sum_n c_n\widetilde g_n(f).
+\end{equation*} To suppress the spectral amplitude of $\Omega_I$ within selected bands $[f_{l,j},f_{h,j}]$, each band is assigned a nonnegative weight $w_j$. A larger relative weight places greater importance on suppressing spectral weight in that band. The resulting objective is
+\begin{equation}
+ J(\bm c)=\sum_j w_j\int_{f_{l,j}}^{f_{h,j}}\left|\sum_n c_n\widetilde g_n(f)\right|^2df=\bm c^T A\bm c,
+\end{equation}
+where $A_{nm}=\sum_jw_j\int\widetilde g_n(f)\widetilde g_m^*(f)df$. The Lagrangian
+\begin{equation}
+ L=\bm c^TA\bm c-\mu(\bm c^T\bm b-\theta/t_p)
+\end{equation}
+gives the KKT system
+\begin{equation}
+ \begin{bmatrix}A+A^T&-\bm b\\\bm b^T&0\end{bmatrix}\begin{bmatrix}\bm c\\\mu\end{bmatrix}=\begin{bmatrix}0\\\theta/t_p\end{bmatrix}.
+\label{eq:kkt}
+\end{equation}
+Solving the KKT system yields the coefficients $\{c_j\}_{j=1}^{N}$. For a fixed pulse duration and set of spectral-design parameters, this optimization is performed only once, and the resulting coefficients are held fixed thereafter.
+
+For this study, I take $N=4$, with bands 174.6--193.0 MHz and 367.7--1000 MHz and relative weights $w_1=5$ and $w_2=1$. The area constraint fixes the intended first-order rotation.
+
+In the numerical implementation, the selected frequency bands are integrated on a frequency grid, and the real quadratic-cost matrix is symmetrized before solving Eq.~\eqref{eq:kkt}. The coefficients are recomputed for each pulse duration: changing $t_p$ changes both the basis spectra and the constraint $\theta/t_p$. Reusing coefficients from a different duration without reoptimization would therefore not preserve the same constrained spectral design.
+
+The calculation uses microseconds for time and cycles per microsecond (MHz) for Fourier frequency; durations entered in ns are converted to microseconds before integration. The derivative quadrature is then generated from the optimized in-phase envelope using Eq.~\eqref{eq:drag}. The area-normalized waveform is used for simulation, while the hardware implementation separates the normalized envelope shape from a scalar amplitude calibrated on Qolab. This scalar is not generally the waveform peak: the output-limit check must include the full shaped IQ samples, rather than the area constraint or amplitude prefactor alone.
+
+
+\begin{figure*}[tp]
+\centering\placeholder{Figure 1: schematic of a transmon, IQ drive, cosine-DRAG and FAST-DRAG envelopes, and their spectra\\ Please see Fig.~1 of Ref.~\cite{hyyppa} for an illustration.}
+\caption{Physical picture of FAST-DRAG. This placeholder was intended to show the pulse envelopes and spectral amplitudes of the two pulse types; for the illustration, I recommend Fig.~1 of Ref.~\cite{hyyppa}. Its panels (b)--(d) show that FAST shaping suppresses spectral amplitude more strongly than cosine shaping in the selected bands, including the leakage-transition band, rather than at all frequencies. After quadrature and phase calibration, panel (h) shows lower final leakage for FAST-DRAG than for the corresponding cosine-DRAG variants, despite transient leakage during the pulse. In that reference, DRAG-P uses $\beta\approx0.5$ and DRAG-L uses $\beta\approx1$. My hardware comparison retains the QoLab-provided value $\beta\approx0.1$, a relatively weak but nonzero derivative quadrature; this alone does not imply that DRAG calibration was absent. Using this setting for both pulse families supports a comparison under a common hardware constraint, rather than a comparison of independently optimized DRAG coefficients. The QuTiP scans instead start from $\beta=0.1$ and optimize it at each duration: the FAST minimum at 8 ns uses $\beta=1.01$, and the cosine minimum at 11 ns uses $\beta=1.17$. Experimental verification of leakage suppression still requires three-state readout.}
+\label{fig:schematic}
+\end{figure*}
+
+\section{QuTiP Simulation}
+\label{sec:methods}
+Firstly, I use QuTiP~\cite{qutip} to simulate the two pulse families, cosine DRAG and FAST-DRAG. I integrate the six-level Lindblad equation
+\begin{equation}
+ \dot\rho=-i[H_{\mathrm{RW}}/\hbar,\rho]+\sum_k\mathcal D[L_k]\rho.
+\end{equation}
+Here $\rho=\sum_{j,l=0}^{5}\rho_{jl}|j\rangle\langle l|$ is the density matrix in the truncated oscillator basis, $a$ is the six-dimensional annihilation operator, and $n=a^\dagger a$. The Lindblad dissipator is
+\begin{equation*}
+ \mathcal D[L]\rho=L\rho L^\dagger-\frac12\{L^\dagger L,\rho\},
+\end{equation*}
+where $\{A,B\}=AB+BA$ denotes the anticommutator. The sum runs over the three jump operators
+\begin{align*}
+ L_-=\sqrt{\frac{1+\bar n}{T_1}}\,a, & L_+=\sqrt{\frac{\bar n}{T_1}}\,a^\dagger, & L_\phi=\sqrt{\frac{2}{T_\phi}}\,a^\dagger a
+\end{align*}
+These describe thermal relaxation, thermal excitation, and pure dephasing, respectively. Here $\bar n$ is the mean thermal occupation of the bath, $T_1$ sets the relaxation scale, and $T_\phi$ is the model pure-dephasing time, distinct from the total coherence time $T_2$.
+
+The six-level truncation extends the four-level model used in Ref.~\cite{hyyppa} to reduce truncation errors, particularly for strong, short drives; it does not by itself establish numerical convergence. The waveform and evaluation grid has spacing $\delta t=0.005$ ns. This fine numerical resolution is chosen for convergence and is 200 times finer than the 1-ns hardware sampling interval at 1 GSa/s on QoLab platform. It does not imply that the hardware can generate these finely sampled waveforms; the adaptive ODE solver also has its own step-size and tolerance controls. 
+
+I use QuTiP both to propagate the driven Hamiltonian dynamics and to emulate calibration protocols, including phase-error amplification and bangbang refinement of residual phase and amplitude errors. After calibration, simulated RB provides an average error per Clifford and an estimated physical-gate error, while direct state propagation provides average gate infidelity and leakage. The hardware calibration sequence is described in Sec.~\ref{sec:calibration}.
+
+The Q1 parameters read from the current Qolab \texttt{state.json} are
+\begin{align*}
+ \omega_{01}/(2\pi)=4.652128522~\mathrm{GHz},\\
+ \alpha/(2\pi)=-183.850~\mathrm{MHz},\\
+ T_1=56.840~\mu\mathrm{s},\\
+ T_{2,\mathrm{Ramsey}}=19.838~\mu\mathrm{s},\\
+ T_{2,\mathrm{echo}}=65.839~\mu\mathrm{s}, \\ 
+ \beta=0.100.
+\end{align*}
+The pure-dephasing time $T_\phi$ (distinct from the total coherence time $T_2$) is estimated using the zero-temperature, Markovian two-level relation $1/T_{2,\mathrm{Ramsey}}=1/(2T_1)+1/T_\phi$, giving
+\begin{equation*}
+ T_\phi=\left(\frac{1}{T_{2,\mathrm{Ramsey}}}-\frac{1}{2T_1}\right)^{-1}
+ \simeq24.032~\mu\mathrm{s}.
+\end{equation*}
+The state stores the anharmonicity as a positive magnitude; I use the negative signed value in the transmon Hamiltonian. The pulse field named \texttt{alpha} is the dimensionless DRAG coefficient denoted by $\beta$ here, and must not be confused with the physical anharmonicity $\alpha$. I retain the Qolab value $\beta=0.1$ as the initial value rather than replacing it with the idealized leakage-cancellation value $\beta=1$; any subsequent calibration of $\beta$ is recorded separately. Ramsey and echo coherence times are reported separately because they are not interchangeable.
+
+The thermal occupation $\bar n=0.02$ is a modeling assumption rather than a value inferred from the listed state parameters. Finite-temperature multilevel collapse operators need not reproduce this measured Ramsey decay exactly; the simulated coherence decay should be checked separately.
+
+For reproducibility, the saved \texttt{preset.py} currently contains $\omega_{01}/(2\pi)=4.652335219$ GHz and $T_\phi=15.735~\mu$s, differing from the current-state values quoted in Sec.~\ref{sec:methods}. It uses the same $T_1$, anharmonicity, and initial $\beta$ as listed there. Existing outputs from that preset must retain their original parameters; they cannot be relabeled as results obtained with the updated state without rerunning the simulation. The latest six-level scan results are discussed in Results using their saved settings.
+
+I scan the total gate duration $t_g$ from 5 to 32 ns for both pulse families, recalculating the FAST coefficients and repeating calibration at each duration. In the simulation preset, $t_g=t_p+t_{\mathrm{pad}}$ with $t_{\mathrm{pad}}=1$ ns; thus the envelope duration $t_p$ and total gate duration $t_g$ are distinguished. The target outputs are the average gate error and leakage as functions of $t_g$, with the RB-derived error identified separately from direct state-overlap infidelity. The hardware microwave sampling rate remains at its configured value of 1 GSa/s, compared with 2.4 GSa/s in Ref.~\cite{hyyppa}; I did not manually increase it. Optimization of explicitly discretized waveforms, for example using GRAPE~\cite{grape}, is left to future work (Sec.~\ref{sec:discussion}).
+
+A hardware-faithful extension would discretize the control at 1 GSa/s before propagating the reconstructed waveform on a sufficiently fine integration grid.
+
+The six input states are $|0\rangle$, $|1\rangle$, and the four equatorial cardinal states $|+x\rangle$, $|-x\rangle$, $|+y\rangle$, and $|-y\rangle$. For each state $\rho_k(0)$, the final state is compared with $\rho_{k,\mathrm{id}}=R_x(\pi/2)\rho_k(0)R_x^\dagger(\pi/2)$. The reported state-overlap score is
+\begin{equation}
+ F_{\rm six}=\frac16\sum_{k=1}^{6}\mathrm{Tr}[\rho_{k,\mathrm{id}}\rho_k(t_f)].
+\end{equation}
+The reported leakage is deliberately unconditioned,
+\begin{equation}
+ L_{\rm final}=\sum_{j=2}^{5}\langle j|\rho(t_f)|j\rangle,
+\end{equation}
+so that a leaked state is not renormalized away. In addition to the final value, the implementation records $\max_t\sum_{j=2}^{5}P_j(t)$ to distinguish transient leakage from population that remains outside the computational subspace.
+
+Convergence should be assessed by reducing the grid spacing, tightening the solver tolerances, and comparing Hilbert-space truncations at otherwise fixed parameters. A fine waveform grid alone is not proof of convergence. A dissipation-free propagation provides an additional control comparison. A change in the assumed anharmonicity, transfer function, or thermal model would change the duration sweep and must be reported as a separate simulation assumption.
+
+\begin{figure*}[tp]
+\centering\includegraphics[width=\textwidth]{gate_error_leakage_duration_comparison.pdf}
+\caption{Gate error and leakage versus pulse duration. Lines show QuTiP simulations; matching-color squares show the lowest archived RB-derived gate-error estimate for each pulse type and duration. I tested only three experimental durations because hardware access was limited. Crosses mark possible numerical or calibration artifacts, not established physical features. Leakage is simulation-only because three-state readout nodes have not yet been implemented. The device parameters used in QuTiP were taken from a QoLab \texttt{state.json} snapshot; simulation settings and timing conventions are discussed in the text.}
+\label{fig:simulation}
+\label{fig:duration}
+\end{figure*}
+
+\section{QoLab Calibration Workflow}
+\label{sec:calibration}
+The physical principles and error-amplification sequences are explained in Appendix~\ref{app:calibration_principles}.
+On Q1, the FAST node constructs a duration-specific pulse and uses cosine X90 only as an initial amplitude scale. Thermal reset and raw IQ readout are used for the hardware calibration and benchmarking.
+
+The hardware workflow starts from the duration-specific pulse definition in the Q1 state. Power Rabi sweeps the amplitude prefactor, measures the rotated IQ response, and proposes the X90 amplitude from the fitted X180 point. The proposed state update is accepted only when the waveform report passes the output-limit check. For the FAST pulses, the accepted amplitudes were 0.1747 (20 ns), 0.1208 (28 ns), and 0.1088 (32 ns) in normalized Qolab units. The 16-ns scan was stopped because the predicted waveform peak exceeded the safe range before a reliable calibration point could be established.
+
+Phase-error amplification then sweeps a per-X90 frame correction. The selected correction is stored as \texttt{q1.extras.}\allowbreak\texttt{phase\_correction\_rad.}\allowbreak\texttt{x90\_DragFast} and is kept fixed during the subsequent bangbang amplitude refinement. The final corrections used in the comparison were approximately 0.060 rad, 0.0475 rad, and 0.064 rad at 20, 28, and 32 ns. A phase-off RB run is made by setting this correction to zero for the measurement only; the calibrated state is not overwritten by that control condition.
+
+The RB node generates random Clifford sequences, appends the recovery Clifford, and measures the probability of returning to the prepared state. The same qubit, readout, reset, number of shots, depth list, and randomization count are used for the phase-on and phase-off comparisons. A nominal X180 is compiled from two X90 envelopes, so the measured EPC is a Clifford-level quantity rather than a direct single-pulse error. This compilation convention is why the main text reports EPC and labels the divided value only as an approximate physical-X90 scale.
+
+Figure~\ref{fig:workflow} shows the literature calibration workflow that motivates this procedure. My implementation uses its Rabi, phase-error-amplification, bangbang, and benchmarking stages; the full diagram also contains three-state readout, leakage RB, and microwave-distortion characterization, which are not claimed as completed modules in this project.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.5\textwidth]{hyyppa_fig10_workflow.pdf}
+\caption{Literature workflow for single-qubit gate calibration, copied from Fig.~10 of Hyypp{\"a} \textit{et al.}, Ref.~\cite{hyyppa}, under the Creative Commons Attribution 4.0 license. The DRAG-L branch motivates the phase and amplitude refinement used here. This is the full published workflow, not a record of every step completed in this project: three-state readout, fixed-length leakage RB, and microwave-pulse predistortion remain future extensions, and the hyperfine characterization is also not included here.}
+\label{fig:workflow}
+\end{figure*}
+
+\section{Results}
+Figure~\ref{fig:simulation} shows that FAST-DRAG performs better than cosine DRAG in the short-duration regime of the latest six-level QuTiP scan. At these short durations, FAST-DRAG has lower single-gate error and lower leakage. Its minimum sampled gate error is approximately $2.75\times10^{-4}$ at $t_g=8$ ns, whereas the cosine-DRAG minimum is approximately $3.27\times10^{-4}$ at $t_g=11$ ns. Thus FAST-DRAG reaches its optimum below 10 ns, shortening the gate relative to the tens-of-nanoseconds durations used in this experiment. These are minima on the sampled duration grid, rather than continuous optima. The crossed cosine point has calibration-scan minima at search boundaries and should be treated as a possible numerical or calibration artifact; it is not evidence of a physical resonance or a confirmed integration error.
+
+At longer durations, the two simulated gate-error curves nearly coincide. The lowest archived experimental RB-derived estimates are also of the same order for both pulse types. Several experimental points lie below the simulated single-gate-error curves, so the hardware appears to perform better by this plotted measure. However, this is not a like-for-like fidelity comparison: the curves report simulated single-gate error, whereas the squares report EPC divided by a compiler-dependent mean pulse count, and the squares are selected as the best observed results rather than averages over runs. In particular, at 20 ns the cosine-DRAG estimate is $3.45\times10^{-4}$, below the FAST-DRAG estimate of $6.04\times10^{-4}$. This observed advantage does not establish an intrinsic pulse-family ranking, since the selected cosine result has phase correction enabled while the archived FAST 20-ns results have it disabled. At 28 and 32 ns, the selected errors for the two pulse types are close. Overall, the measurements support broadly comparable performance in the accessible long-pulse regime, while the simulated short-pulse advantage of FAST-DRAG remains to be tested on hardware.
+
+The differences between Fig.~\ref{fig:simulation} and Ref.~\cite{hyyppa} likely arise primarily from the different parameter sets: here I use QoLab-provided device parameters to model the performance of the experimental qubit more realistically. The simulation device parameters originate from a QoLab state snapshot, but the saved scan configuration, rather than a subsequently edited \texttt{state.json}, defines the calculation. In particular, these saved scans use $T_\phi=15.735~\mu$s; they do not use the $24.032~\mu$s value inferred from the Ramsey parameters quoted in Sec.~III. The plotted simulation duration $t_g$ includes 1 ns padding, whereas the experimental x coordinates are the saved pulse lengths. The model settings, timing conventions, and differing error metrics should therefore be kept in mind when interpreting the apparent agreement or discrepancy. Experimental leakage is not reported because calibrated three-state readout and leakage RB remain future work.
+
+The hardware metric is EPC from an exponential RB fit. It is not identical to simulated average gate infidelity and is not a direct leakage measurement. Table~\ref{tab:rb_phase} lists the seven experimental curves shown in Fig.~\ref{fig:rb}, grouped by panel and pulse duration.
+\begin{table}[tbp]
+\caption{Fit results for the curves in Fig.~\ref{fig:rb}. Both error columns are in units of $10^{-3}$. The estimated mean X90 error is $r_{90}=\mathrm{EPC}/(13/6)$.}
+\label{tab:rb_phase}
+\begin{ruledtabular}
+\begin{tabular}{lllcc}
+Pulse Type & Duration & Condition & EPC($10^{-3}$) & $r_{90}$\\
+\hline
+Cosine & 20 ns (a) & Phase on & 0.748 & 0.345\\
+& & Phase off & 1.661 & 0.766\\
+\hline
+FAST & 28 ns (b) & Phase on & 1.425 & 0.657\\
+& & Phase off & 2.158 & 0.996\\
+& & After Rabi & 2.294 & 1.059\\
+\hline
+FAST & 32 ns (c) & Phase on & 0.545 & 0.251\\
+& & Phase off & 1.695 & 0.782
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+Figure~\ref{fig:rb} shows a clear and consistent benefit from phase calibration in three experimental settings. Within each panel, the blue phase-on curve decays more slowly than the orange phase-off curve, with the separation becoming apparent as the Clifford depth increases. For the fitted model $y(m)=A\exp(km)+B$, this slower decay corresponds to a smaller magnitude of the negative decay rate $k$, and hence a lower $\mathrm{EPC}=(1-e^k)/2$. Table~\ref{tab:rb_phase} quantifies the effect: enabling phase correction reduces EPC by approximately 55\% for cosine DRAG at 20 ns, 34\% for FAST-DRAG at 28 ns, and 68\% for FAST-DRAG at 32 ns. The estimated mean X90 error decreases by the same fractions. In panel (b), the corrected curve also decays more slowly than the gray post-Rabi baseline, demonstrating the benefit of phase refinement beyond the initial amplitude calibration. Thus, both pulse families exhibit the same qualitative improvement in these examples; the purpose of the panels is to demonstrate this calibration effect within each setting, not to rank pulse durations. The percentages are fit point estimates, rather than a statistical-significance test.
+
+To compare decay shapes, Fig.~\ref{fig:rb} displays $(y-B)/A$, with $y=1-\langle I\rangle$ and separate fitted offsets and contrasts for each run. This is fit-normalized readout, not an independently calibrated survival probability. Error bars are standard errors over random sequences with the fitted normalization held fixed. The post-Rabi baseline measurements for panels (a) and (c) were omitted during acquisition and cannot be included. The FAST 20-ns archive contains only phase-off repeats and is therefore not used for this on/off comparison.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig4_rb_phase_comparison.pdf}
+\caption{Consistent improvement from phase correction in experimental RB: (a) cosine DRAG, 20 ns; (b) FAST-DRAG, 28 ns; (c) FAST-DRAG, 32 ns. Phase-on curves (blue) decay more slowly than phase-off curves (orange). Points are fit-normalized readout with standard errors; lines are exponential fits. The post-Rabi baseline (gray) was measured only for panel (b). Corresponding errors are listed in Table~\ref{tab:rb_phase}.}
+\label{fig:rb}
+\end{figure*}
+
+% \begin{figure}[tbp]
+% \centering\placeholder{Simulated gate infidelity and leakage versus pulse duration, with experimental EPC markers for 20, 28, and 32 ns.}
+% \caption{Suggested duration sweep. The simulated leakage and infidelity should be plotted as continuous curves; experimental EPC markers belong on a separate axis or panel and should not be labeled as leakage.}
+% \label{fig:duration}
+% \end{figure}
+
+\section{Discussion and conclusion}
+\label{sec:discussion}
+The simulation isolates the mechanism targeted by FAST: a constrained spectral redistribution of the in-phase envelope. Its strongest benefit is leakage suppression, while the residual infidelity includes phase, amplitude, decoherence, and model-truncation errors. The Qolab results show that duration-specific calibration is essential: changing $t_p$ changes both the FAST coefficients and the amplitude scale. Phase-error amplification and RB provide complementary evidence that coherent frame errors matter, particularly at 32 ns where phase correction produces the largest EPC improvement.
+
+The comparison has limits. The six-level model uses Q1-derived parameters, but is not a complete model of the microwave transfer function or device drift. The latest six-level duration sweep must be interpreted using its saved parameter snapshot. RB EPC combines leakage, decoherence, readout, compilation, and coherent errors, and the present experiment does not independently discriminate $|f\rangle$. The six data sets therefore support a performance comparison but do not establish an experimental leakage curve. A stronger follow-up would add calibrated three-state $(g,e,f)$ readout, a leakage-RB protocol, repeated RB fits with confidence intervals, and a measured transfer function for predistortion.
+
+Two hardware constraints also prevent a direct test at the simulated optimum. First, Qolab's pulse amplitude is a normalized DAC-waveform unit rather than a voltage reported in volts; the waveform checker imposes a peak limit of approximately 1.0 in that normalized scale. The required amplitude rises as the pulse is shortened, so the hardware scans could not be pushed down to the approximately 8--11 ns region where the QuTiP comparison predicts the best FAST-DRAG and cosine-DRAG points. The shortest experimentally usable comparison was therefore about 20 ns, substantially longer than either simulated optimum. Second, the state configuration specifies a 1 GSa/s waveform sampling rate, corresponding to roughly 1 ns between samples. A 6-ns envelope is then represented by only about six samples, which limits the fidelity of derivative quadratures and spectral shaping. The PRX Quantum experiment used 2.4 GSa/s, or approximately 0.42 ns per sample, and therefore resolves a sub-10-ns pulse with substantially more waveform samples. These limits should be treated as hardware constraints rather than evidence that the analytical optimum is absent.
+
+\section{Future work}
+\label{sec:future}
+The next experimental modules are therefore (i) a validated three-state discriminator that separates $g$, $e$, and $f$ populations, (ii) leakage RB that extracts leakage-sensitive decay in addition to computational-subspace EPC, and (iii) a higher-rate or predistorted waveform path that can test the simulated 8--11 ns regime without violating the amplitude limit. I also plan to test whether the FAST spectral-band boundaries, relative weights, and DRAG coefficient require manual adjustment or a limited experimental optimization. A single KKT solve gives the optimal coefficients for the specified quadratic objective, but the resulting pulse need not minimize measured gate error when the model omits microwave distortions or device drift. These design choices should therefore be refined using experimental feedback, with coefficients recomputed for each choice. A further extension is to optimize hardware-discretized IQ samples with gradient ascent pulse engineering (GRAPE)~\cite{grape}, including the 1-GSa/s sample period, amplitude bounds, and an estimated transfer function in the objective. This would address distortions that are absent from the finely sampled continuous-envelope calculation; it remains proposed work rather than a completed optimization.
+
+\appendix
+\section{Calibration principles and randomized benchmarking}
+\label{app:calibration_principles}
+Unless otherwise stated, the node filenames below refer to \path{qualibration_graphs/superconducting/calibrations/1Q_calibrations/}. ``Project-developed denotes code I developed for this project with Codex assistance; the baseline Power-Rabi and Ramsey nodes come from the existing calibration framework.
+
+This appendix explains the calibration mechanisms underlying Sec.~\ref{sec:calibration}, following the pulse and frame conventions discussed in Ref.~\cite{hyyppa}. Rabi and Ramsey establish a useful initial amplitude and drive frequency; repeated-gate experiments then resolve smaller coherent errors. Ramsey is described here as a frequency-calibration prerequisite, not as evidence that a new Ramsey measurement was performed for every saved pulse-duration data set. The two-level formulas below explain the local sensitivity; the six-level simulation also includes leakage and dissipation.
+
+\subsection{Power Rabi: coarse amplitude calibration}
+For a fixed envelope shape and duration, the resonant rotation angle is approximately proportional to the common IQ amplitude scale $A$,
+\begin{equation}
+ \theta(A)\simeq\kappa A,\qquad
+ P_e(A)\simeq\sin^2[\theta(A)/2].
+\end{equation}
+Here $\kappa$ includes the pulse integral and the microwave-line conversion between the programmed amplitude and the drive at the qubit. Sweeping $A$ and fitting the oscillation locates the first $\pi$ rotation and provides an initial $\pi/2$ amplitude, approximately $A_{\pi}/2$ when the response is linear and the shape is unchanged. For analog readout, the fitted signal is an offset plus a scaled oscillation; its raw voltage is not an excitation probability.
+
+This broad scan identifies the correct rotation branch and tolerates a relatively poor initial amplitude estimate. However, the population near the $\pi$ maximum is locally flat: for $\theta=\pi+\delta\theta$, $P_e\simeq1-\delta\theta^2/4$. Small errors are therefore difficult to resolve from the maximum alone. A full Rabi fit uses the entire curve, but residual phase errors, leakage, noise, and amplitude nonlinearity can still bias the inferred X90 amplitude. Rabi is consequently used for coarse calibration before repeated-pulse refinement.
+
+\textit{Node implementation.} The baseline Power-Rabi measurement is implemented by \path{04b_power_rabi.py} (node name \path{04b_power_rabi}), with analysis in \path{calibration_utils/power_rabi/}. For FAST-DRAG, I use the project-developed extension \path{fast_power_rabi.py}, with analysis in \path{calibration_utils/fast_power_rabi/}; this extension constructs the duration-specific FAST operation before the amplitude sweep and checks the waveform peak.
+
+\begin{widetext}
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+\centering
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{(a) Cosine-DRAG, 28 ns}\par\smallskip
+\includegraphics[width=\linewidth]{power_rabi_q1_cosine_28ns.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\centering
+\textbf{(b) FAST-DRAG, 28 ns}\par\smallskip
+\includegraphics[width=\linewidth]{power_rabi_q1_fast_28ns.png}
+\end{minipage}
+\captionof{figure}{Representative experimental Power-Rabi scans for Q1 at 28 ns: (a) cosine-DRAG (run 15, December 17) and (b) FAST-DRAG (run 15, December 18). Blue: measured rotated readout quadrature; orange: fitted Rabi response. The cosine scan gives a fitted X180 amplitude parameter of 0.51997; the FAST scan gives an X90 amplitude parameter of 0.12079. These are different target rotations and envelope normalizations, so the stored amplitude values are not a direct comparison of physical waveform peaks. Both scans provide coarse amplitude estimates before fine calibration. The axis units are retained from the original node exports.}
+\label{fig:app_power_rabi}
+\end{minipage}
+\end{center}
+\end{widetext}
+
+\subsection{Ramsey: calibrating the drive frequency}
+A Ramsey sequence applies a $\pi/2$ pulse, waits for a variable time $\tau$, and applies a second $\pi/2$ pulse with a controlled analysis phase. During the delay, the state accumulates a relative phase $\Delta\tau$, where $\Delta=\omega_{01}-\omega_d$. The measured fringe can be written as
+\begin{equation}
+ S(\tau)=B+C e^{-\tau/T_2^*}
+ \cos(\Delta\tau+\phi_{\mathrm{an}}).
+\end{equation}
+The signed detuning is obtained using phase-sensitive quadratures or a known reference detuning; a single cosine trace alone does not determine its sign. Updating $\omega_d\leftarrow\omega_d+\Delta_{\mathrm{fit}}$ brings the drive closer to resonance. An intentionally applied analysis-phase ramp must be removed when interpreting the fitted frequency.
+
+Frequency detuning causes phase accumulation throughout free evolution, whereas the phase error discussed next is associated with each driven pulse, including drive-induced level shifts. Thus frequency calibration and per-pulse phase correction are complementary. A fixed virtual-$Z$ correction cannot generally compensate an incorrect drive frequency for arbitrary delays.
+
+\textit{Node implementation.} Frequency calibration is provided by the existing framework node \path{06a_ramsey.py} (node name \path{06a_ramsey}). It applies positive and negative virtual detunings through the second pulse phase and updates the qubit frequency from the fitted response. This is an existing node, not a new node developed for this project.
+
+\subsection{Virtual-$Z$ correction and accumulated frame phase}
+Using $Z(\lambda)=\exp(-i\lambda\sigma_z/2)$ in the computational subspace, an approximately calibrated X90 pulse may be modeled locally as
+\begin{equation}
+ U_x\simeq Z(-\varphi_z/2)R_x(\pi/2)Z(-\varphi_z/2).
+\end{equation}
+The correction angle $\varphi_z$ is defined by
+\begin{equation}
+ G_x=Z(\varphi_z/2)U_xZ(\varphi_z/2)
+ \simeq R_x(\pi/2).
+\end{equation}
+This symmetric correction removes the modeled coherent phase error, not leakage, decoherence, or an arbitrary amplitude error. Virtual-$Z$ gates implement such rotations by tracking the phase reference of subsequent transverse drives rather than applying an additional physical $Z$ pulse~\cite{mckay2017}.
+
+The phase updates must accumulate across a sequence. For $M$ pulses with the same correction, let $h=\varphi_z/2$ and define
+\begin{align}
+ \widetilde U_j&=Z[-(2j-1)h]U_jZ[(2j-1)h],\\
+ G_M\cdots G_1&=Z(M\varphi_z)
+ \widetilde U_M\cdots\widetilde U_1.
+\end{align}
+Thus each pulse is executed in a progressively shifted frame, with a final tracked frame rotation. In the QUA implementation, half of the stored correction is added before each pulse and half after it; the cumulative increment after $M$ pulses is $M\varphi_z$. Axis offsets used to select Y90 or minus-X90 are added and removed around the pulse without erasing this accumulated correction. The frame is reset between independent shots, not between gates within one sequence. The stored QUA oscillator-phase increment is not automatically equal in sign to the mathematical $Z$ angle: its mapping depends on the IQ and rotating-frame convention and is checked with the actual pulse sequence.
+
+For the multilevel oscillator, the frame rotation is represented by $\mathcal Z(\lambda)=\exp(i\lambda n)$, which agrees with $Z(\lambda)$ on $\{|0\rangle,|1\rangle\}$ up to a global phase. In QuTiP it acts as $\rho\mapsto\mathcal Z\rho\mathcal Z^\dagger$. The final frame must be accounted for when comparing a simulated state with an ideal target. It does not change an immediate energy-basis population measurement because it commutes with the population projectors, but it matters for subsequent transverse gates and phase-sensitive tomography. Accumulated frame phase is a control convention, not an additional physical phase error that should be discarded after every pulse.
+
+\textit{Node implementation.} Virtual-$Z$ correction is not a separate calibration node. It is implemented within the project-developed \path{phase_error_amplification.py} and \path{bangbang.py} pulse helpers and within \path{11c_phase_corrected_randomized_benchmarking.py}, using the shared RB sequence routines in \path{calibration_utils/phase_corrected_rb/sequence.py}. These routines explicitly apply the stored per-operation frame correction; an ordinary pulse-play call does not apply it automatically.
+
+\subsection{Phase-error amplification}
+The implemented chronological sequence is
+\begin{equation}
+ [X90,\,X90,\,-X90,\,-X90]^N,\quad Y90.
+\end{equation}
+Ideally, each four-pulse block is the identity and the final Y90 gives $P_e=1/2$, independent of $N$. Reversing the drive axis reverses the intended X rotation, but does not reverse every pulse-induced phase shift. The residual phase errors can therefore add coherently while the intended rotations cancel~\cite{hyyppa}.
+
+More explicitly, let $\epsilon_z$ be the residual phase angle after a trial correction and use the local symmetric-error model
+\begin{equation}
+ U_\pm=Z(\epsilon_z/2)R_x(\pm\pi/2)Z(\epsilon_z/2).
+\end{equation}
+With operators ordered from right to left in time, one block obeys
+\begin{equation}
+ B=U_-^2U_+^2=I-i\epsilon_z\sigma_y+O(\epsilon_z^2).
+\end{equation}
+Consequently, $B^N\simeq R_y(2N\epsilon_z)$ to first order in the per-pulse error. Starting from $|0\rangle$ and using an ideal final Y90 gives
+\begin{equation}
+ P_e(N)\simeq\frac{1+\sin(2N\epsilon_z)}{2}
+ \simeq\frac12+N\epsilon_z.
+\end{equation}
+The linearization requires $|N\epsilon_z|\ll1$. The sign depends on the phase convention, but the increased sensitivity with $N$ is the essential feature. Errors in the final analysis pulse contribute an additional contribution independent of $N$; the $N=0$ trace provides a reference for this contribution. The actual implementation applies the trial phase correction to the final Y90 as well.
+
+I scan the correction and minimize the mean squared deviation from the ideal half-population signal over $N\geq1$. In analog acquisition, the calibration observable is an IQ projection normalized using reset and X180 references; it is a population proxy whose quality depends on those references. Consistency across several repetition counts is more informative than an isolated crossing at one $N$. Decay, leakage, and residual amplitude errors limit the useful repetition range and can bias this phase-only model.
+
+\textit{Node implementation.} This sequence and correction scan are implemented by the project-developed \path{phase_error_amplification.py}, registered as node \path{10c_phase_error_amplification}. Its parameters, analysis, and plotting are in \path{calibration_utils/phase_error_amplification/}. The fitted correction is stored per operation and consumed by the subsequent project-developed calibration and RB nodes.
+
+\begin{widetext}
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+\centering
+\begin{minipage}[t]{0.5\linewidth}
+\vspace{0pt}\centering
+\includegraphics[width=\linewidth,trim=0bp 0bp 364.32bp 21.6bp,clip]{phase_error_q1_cosine_32ns_wide.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\linewidth}
+\vspace{0pt}\centering
+\includegraphics[width=\linewidth,trim=352.8bp 0bp 0bp 21.6bp,clip]{phase_error_q1_cosine_32ns_wide.png}
+\end{minipage}
+\captionof{figure}{Representative broad phase-error-amplification scan for Q1 using 32-ns cosine-DRAG (run 57, December 17). The correction is scanned from $-0.30$ to $0.30$ rad in $0.01$-rad steps (upper endpoint excluded). The enlarged heatmap shows the curved interference fringes on both sides of the low-loss region, versus correction and number of four-pulse blocks. The right panel shows the mean squared deviation from the half-population target for $N\geq1$. The selected correction is approximately zero (red dashed line); the minimum is interior and the IQ references pass validation. This is a cosine-DRAG example, distinct from the FAST-DRAG bangbang example in Fig.~\ref{fig:app_bangbang}.}
+\label{fig:app_phase_error}
+\end{minipage}
+\end{center}
+\end{widetext}
+
+\subsection{Bangbang: fine amplitude calibration}
+After coarse Rabi calibration and phase correction, the implemented bangbang sequence is
+\begin{equation}
+ X90 \rightarrow \quad[X90,\,X90,\,X90,\,X90]^N.
+\end{equation}
+There are $M=4N+1$ pulses. If each pulse rotates by $\pi/2+\delta\theta$, the total rotation is $2\pi N+\pi/2+M\delta\theta$, giving
+\begin{align}
+ P_e(N)&=\frac{1+\sin[(4N+1)\delta\theta]}{2},\\
+ P_e(N)-\frac12&\simeq\frac{4N+1}{2}\,\delta\theta.
+\end{align}
+For a small fractional amplitude error $\eta$ in a linear drive response, $\delta\theta\simeq(\pi/2)\eta$. The slope with respect to this error is therefore amplified by $4N+1$ relative to a single X90. The sequence operates near a half-population point with a nonzero slope, in contrast to the locally flat Rabi $\pi$ maximum. This makes it well suited to resolving small residual over- or under-rotations once the correct Rabi branch has been identified.
+
+The calibration scans a common amplitude multiplier for both IQ quadratures while keeping the DRAG coefficient and phase correction fixed, and selects the amplitude that keeps the normalized signal close to one half across the repetition counts. Only the chosen operation's amplitude is updated. Bangbang is more sensitive locally, but is not universally superior to Rabi: long sequences lose contrast through decoherence and leakage, and a large initial error produces multiple oscillatory solutions. Rabi supplies a broad capture range; bangbang supplies fine sensitivity. If amplitude and phase calibrations influence each other, their refinement can be iterated, followed by an independent RB measurement.
+
+\textit{Node implementation.} Fine amplitude refinement is implemented by the project-developed \path{bangbang.py}, registered as node \path{10d_bangbang}, with supporting modules in \path{calibration_utils/bangbang/}. It scans a common IQ amplitude multiplier while retaining the selected phase correction and proposes an amplitude update only for the chosen operation.
+
+\begin{widetext}
+\begin{center}
+\begin{minipage}{0.95\textwidth}
+\centering
+\includegraphics[width=1\linewidth]{bangbang_q1_fast_32ns.png}
+\captionof{figure}{Representative bangbang amplitude-refinement scan for Q1 using 32-ns FAST-DRAG (run 19, December 18). Left: squared deviation from the half-population target versus amplitude multiplier and repetition count. Right: mean loss for $N\geq1$. The minimum selects a multiplier of $0.990$, refining the stored X90 amplitude from approximately 0.10993 to 0.10883. The phase correction is retained during the amplitude scan; IQ-reference validation passes.}
+\label{fig:app_bangbang}
+\end{minipage}
+\end{center}
+\end{widetext}
+
+\subsection{RB fit and data processing}
+For each depth, the measured survival probability is averaged over sequence randomizations. The fit uses the standard exponential model
+\begin{equation}
+ P(m)=A p^m+B,
+\end{equation}
+where $m$ is circuit depth and $p$ is the fitted depolarizing parameter. The reported error per Clifford is $\mathrm{EPC}=(d-1)(1-p)/d$ with $d=2$. The uncertainty should be obtained from the nonlinear fit covariance or a bootstrap over sequence randomizations; the current exported figures provide point estimates, so values in the main table are not assigned artificial error bars.
+
+EPC includes all errors visible to the measurement: pulse amplitude and phase errors, decoherence, readout assignment, compilation, and any leakage that changes the measured return probability. Consequently, the experimental EPC points must not be placed on a simulated leakage axis without an independent $|f\rangle$ discriminator. Figure~\ref{fig:duration} is specified with separate panels or axes for this reason. The simulation curves and hardware markers answer related but different questions.
+
+\textit{Node implementation.} The matched phase-on/off measurements use the project-developed \path{11c_phase_corrected_randomized_benchmarking.py} and the analysis modules in \path{calibration_utils/phase_corrected_rb/}. This node implements X90-envelope Clifford RB with an optional phase correction; it is not interleaved RB. The existing framework also provides \path{11a_single_qubit_randomized_benchmarking.py} for standard RB and \path{11b_single_qubit_randomized_benchmarking_interleaved.py} for interleaved RB. These baseline nodes are distinct from the project-developed node used for the reported phase-correction comparison.
+
+\section{Three-state readout and leakage-RB plan}
+The present Qolab analysis uses a binary computational readout. The planned three-state extension will collect calibrated single-shot clouds for $g$, $e$, and $f$, construct a three-class assignment matrix, and report both the assignment-corrected computational population and the leakage population. The calibration must include preparations that intentionally populate $f$ and should be repeated after the readout resonator and integration weights are fixed. Without this calibration, a population in $f$ can be misidentified as either $g$ or $e$ and cannot be separated from ordinary RB decay.
+
+Leakage RB will use the same random Clifford sequences but will retain a leakage-sensitive observable at each depth. In addition to the usual return probability, the analysis will fit the probability of occupying the leakage manifold and its decay or repumping. The resulting leakage rate can then be compared directly with the QuTiP leakage curves (with the measured $f$ population distinguished from the total population in levels 2--5), while the conventional EPC remains a separate computational-subspace metric. This two-observable analysis is the appropriate experiment-level test of the central FAST-DRAG claim.
+
+\section{Hardware limits and sampling}
+The amplitude value in the Qolab state is dimensionless: it is the normalized waveform scale consumed by the instrument interface. It should not be interpreted as a voltage in volts. The safety check operates on the complete IQ waveform, including the derivative quadrature and the FAST envelope coefficients, so the relevant quantity is the maximum absolute IQ sample rather than the stored scalar prefactor alone. This explains why a sweep can fail even when a simple product such as ``amplitude factor times stored amplitude'' is below one.
+
+At 1 GSa/s, the state file provides approximately one sample per nanosecond. The number of samples across a pulse of duration $t_p$ is therefore approximately $t_p/(1~\mathrm{ns})$. A 6-ns pulse has only six samples before any padding or marker constraints are included. At 2.4 GSa/s the corresponding interval is about 0.417 ns and a 6-ns pulse has roughly fourteen samples. The higher rate better resolves the derivative quadrature, the pulse edges, and the spectral notches targeted by FAST-DRAG. Any comparison to the PRX Quantum sub-10-ns demonstration must therefore state both the amplitude bound and the sampling rate.
+
+\section*{Acknowledgments}
+I acknowledge substantial assistance from OpenAI Codex with developing and debugging simulation and calibration code, organizing results, and drafting and formatting this report.
+
+\begin{thebibliography}{9}
+\bibitem{motzoi} F. Motzoi \textit{et al.}, Phys. Rev. Lett. \textbf{103}, 110501 (2009).
+\bibitem{hyyppa} E. Hyypp{\"a} \textit{et al.}, PRX Quantum \textbf{5}, 030353 (2024).
+\bibitem{magesan} E. Magesan, J. M. Gambetta, and J. Emerson, Phys. Rev. Lett. \textbf{106}, 180504 (2011).
+\bibitem{qolab} Qolab, official website, \url{https://qolab.ai/}.
+\bibitem{krantz2019} P. Krantz, M. Kjaergaard, F. Yan, T. P. Orlando, S. Gustavsson, and W. D. Oliver, A quantum engineer's guide to superconducting qubits, Appl. Phys. Rev. \textbf{6}, 021318 (2019), \href{https://doi.org/10.1063/1.5089550}{doi:10.1063/1.5089550}.
+\bibitem{blais2021} A. Blais, A. L. Grimsmo, S. M. Girvin, and A. Wallraff, Circuit quantum electrodynamics, Rev. Mod. Phys. \textbf{93}, 025005 (2021), \href{https://doi.org/10.1103/RevModPhys.93.025005}{doi:10.1103/RevModPhys.93.025005}.
+\bibitem{qutip} J. R. Johansson, P. D. Nation, and F. Nori, QuTiP 2: A Python framework for the dynamics of open quantum systems, Comput. Phys. Commun. \textbf{184}, 1234--1240 (2013), \href{https://doi.org/10.1016/j.cpc.2012.11.019}{doi:10.1016/j.cpc.2012.11.019}.
+\bibitem{grape} N. Khaneja, T. Reiss, C. Kehlet, T. Schulte-Herbr{\"u}ggen, and S. J. Glaser, Optimal control of coupled spin dynamics: design of NMR pulse sequences by gradient ascent algorithms, J. Magn. Reson. \textbf{172}, 296--305 (2005), \href{https://doi.org/10.1016/j.jmr.2004.11.004}{doi:10.1016/j.jmr.2004.11.004}.
+\bibitem{mckay2017} D. C. McKay, C. J. Wood, S. Sheldon, J. M. Chow, and J. M. Gambetta, Efficient $Z$ gates for quantum computing, Phys. Rev. A \textbf{96}, 022330 (2017), \href{https://doi.org/10.1103/PhysRevA.96.022330}{doi:10.1103/PhysRevA.96.022330}.
+\end{thebibliography}
+\end{document}

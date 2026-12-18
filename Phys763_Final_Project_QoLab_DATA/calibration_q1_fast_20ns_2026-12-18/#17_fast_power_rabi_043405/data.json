@@ -1,0 +1,45 @@
+{
+    "fast_design": {
+        "q1": {
+            "qubit": "q1",
+            "variant": "L",
+            "duration_ns": 20.0,
+            "hyperparameters": {
+                "ef_low_hz": 174657500.0,
+                "ef_high_hz": 193042500.0,
+                "cutoff_hz": 367700000.0,
+                "weight_ratio": 5.0,
+                "n_terms": 4
+            },
+            "coefficients": [
+                1.3222950977325123,
+                -0.3383984236177677,
+                0.016552397523437495,
+                -0.00044907163818184184
+            ],
+            "theta_rad": 1.5707963267948966,
+            "constraint_rhs_rad_per_s": 78539816.33974482,
+            "physical_coefficients_rad_per_s": [
+                103852814.12285644,
+                -26577750.04059864,
+                1300022.2614732278,
+                -35270.0039861902
+            ],
+            "normalization": "sum(coefficients)=1; amplitude is NOT peak amplitude",
+            "source": "https://arxiv.org/html/2402.17757v2"
+        }
+    },
+    "ds_raw": "./ds_raw.h5",
+    "ds_fit": "./ds_fit.h5",
+    "fit_results": {
+        "q1": {
+            "opt_amp_prefactor": 0.7819333576757427,
+            "opt_amp": 0.17752105754790198,
+            "operation": "x90_DragFast",
+            "success": true
+        }
+    },
+    "figures": {
+        "amplitude": "./figures.amplitude.png"
+    }
+}

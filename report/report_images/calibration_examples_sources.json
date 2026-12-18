@@ -1,0 +1,173 @@
+[
+  {
+    "image": "power_rabi_q1_cosine_28ns.png",
+    "source": "Phys763_Final_Project_DATA/calibration_q1_cosine_28ns_2026-12-17/#15_04b_power_rabi_201209/figures.amplitude.png",
+    "sha256": "cffd59218e11273f58ada3346cd8e073ab1b78da9c1d39b87db2656a3fb01b6a",
+    "parameters": {
+      "multiplexed": false,
+      "use_state_discrimination": false,
+      "reset_type": "thermal",
+      "qubits": [
+        "q1"
+      ],
+      "num_shots": 200,
+      "min_amp_factor": 0.0,
+      "max_amp_factor": 1.8,
+      "amp_factor_step": 0.01,
+      "operation": "x180",
+      "max_number_pulses_per_sweep": 1,
+      "update_x90": true,
+      "simulate": false,
+      "simulation_duration_ns": 50000,
+      "use_waveform_report": true,
+      "timeout": 600,
+      "load_data_id": null
+    },
+    "fit_results": {
+      "q1": {
+        "opt_amp_prefactor": 1.1417416894039436,
+        "opt_amp": 0.5199685820753466,
+        "operation": "x180",
+        "success": true
+      }
+    },
+    "selection_note": "Representative calibration-stage scan, not necessarily the final refinement."
+  },
+  {
+    "image": "phase_error_q1_fast_32ns.png",
+    "source": "Phys763_Final_Project_DATA/calibration_q1_fast_32ns_2026-12-18/#18_10c_phase_error_amplification_030323/figures.q1.png",
+    "sha256": "32c6998c16a9ee42f61720d4c890a65b178e1acbb9fffbe8a041a7d50a6cb622",
+    "parameters": {
+      "multiplexed": false,
+      "use_state_discrimination": false,
+      "reset_type": "thermal",
+      "qubits": [
+        "q1"
+      ],
+      "num_shots": 200,
+      "operation": "x90_DragFast",
+      "max_repetitions": 10,
+      "min_phase_rad": -0.2,
+      "max_phase_rad": 0.2,
+      "phase_step_rad": 0.01,
+      "use_strict_timing": false,
+      "target_probability": 0.5,
+      "max_reference_deviation": 0.1,
+      "reference_operation": "x180",
+      "min_reference_snr": 5.0,
+      "update_state": true,
+      "simulate": false,
+      "simulation_duration_ns": 50000,
+      "use_waveform_report": true,
+      "timeout": 600,
+      "load_data_id": null
+    },
+    "fit_results": {
+      "q1": {
+        "phase_correction_rad": 0.07000000000000023,
+        "rms_error": 0.037094463420504,
+        "minimum_at_boundary": false,
+        "reference_state_mean": 0.5177328173154778,
+        "reference_valid": true,
+        "iq_reference_valid": true,
+        "success": true
+      }
+    },
+    "selection_note": "Representative calibration-stage scan, not necessarily the final refinement."
+  },
+  {
+    "image": "bangbang_q1_fast_32ns.png",
+    "source": "Phys763_Final_Project_DATA/calibration_q1_fast_32ns_2026-12-18/#19_10d_bangbang_031830/figures.q1.png",
+    "sha256": "44bd9dc6a5827318ac2c35c95f59126c01402c2d8e14fa41c050e20051c402ff",
+    "parameters": {
+      "multiplexed": false,
+      "use_state_discrimination": false,
+      "reset_type": "thermal",
+      "qubits": [
+        "q1"
+      ],
+      "num_shots": 200,
+      "operation": "x90_DragFast",
+      "max_repetitions": 10,
+      "min_amp_factor": 0.9,
+      "max_amp_factor": 1.1,
+      "amp_factor_step": 0.002,
+      "phase_correction_rad": null,
+      "use_strict_timing": false,
+      "target_probability": 0.5,
+      "reference_operation": "x180",
+      "min_reference_snr": 5.0,
+      "update_state": true,
+      "simulate": false,
+      "simulation_duration_ns": 50000,
+      "use_waveform_report": true,
+      "timeout": 600,
+      "load_data_id": null
+    },
+    "fit_results": {
+      "q1": {
+        "amplitude_factor": 0.9900000000000001,
+        "amplitude": 0.10882741995415585,
+        "rms_error": 0.04469637705485105,
+        "minimum_at_boundary": false,
+        "iq_reference_valid": true,
+        "success": true
+      }
+    },
+    "selection_note": "Representative calibration-stage scan, not necessarily the final refinement."
+  },
+  {
+    "image": "power_rabi_q1_fast_28ns.png",
+    "source": "Phys763_Final_Project_DATA/calibration_q1_fast_28ns_2026-12-18/#15_fast_power_rabi_035227/figures.amplitude.png",
+    "sha256": "345551b3fedd77b09beebd9be83da451460d63bb7363de18cd737ded5318ac88",
+    "parameters": {
+      "multiplexed": false,
+      "use_state_discrimination": false,
+      "reset_type": "thermal",
+      "qubits": [
+        "q1"
+      ],
+      "num_shots": 200,
+      "min_amp_factor": 0.0,
+      "max_amp_factor": 1.2,
+      "amp_factor_step": 0.02,
+      "operation": "x90_DragFast",
+      "max_number_pulses_per_sweep": 1,
+      "update_x90": false,
+      "duration_ns": 28,
+      "variant": "L",
+      "reference_operation": "x90",
+      "simulate": false,
+      "simulation_duration_ns": 50000,
+      "use_waveform_report": true,
+      "timeout": 600,
+      "load_data_id": null
+    },
+    "fit_results": {
+      "q1": {
+        "opt_amp_prefactor": 0.5320559849277784,
+        "opt_amp": 0.12079180430391288,
+        "operation": "x90_DragFast",
+        "success": true
+      }
+    },
+    "selection_note": "Matched 28-ns FAST-DRAG example for the second panel of Figure 6."
+  },
+  {
+    "image": "phase_error_q1_cosine_32ns_wide.png",
+    "source": "Phys763_Final_Project_DATA/calibration_q1_cosine_32ns_2026-12-17/#57_10c_phase_error_amplification_183353/figures.q1.png",
+    "sha256": "64fffaaec3ce8230a3a76ac450376df7ad7726cd353a5c0ddf80b6a225a7f3b9",
+    "fit_results": {
+      "q1": {
+        "phase_correction_rad": 2.7755575615628914e-16,
+        "rms_error": 0.06919510604554807,
+        "minimum_at_boundary": false,
+        "reference_state_mean": 0.4970345991072796,
+        "reference_valid": true,
+        "iq_reference_valid": true,
+        "success": true
+      }
+    },
+    "selection_note": "Replacement Figure 7: broad symmetric phase scan showing both curved fringe branches; original image unchanged, panels displayed separately in LaTeX."
+  }
+]

@@ -1,0 +1,67 @@
+[project]
+name = "qolab-start"
+version = "0.1.1"
+description = "Qolab maintained build of qua-libs tailor-made for operation of Qolab Start"
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+requires-python = ">=3.11,<3.13" # >3.11 required for IQCC components
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "quam==0.6.0",
+    "qualang-tools==0.22.0", # required for IQCC components
+    "qualibrate>=1.0.2",
+    "qm-qua==1.4.1", # required for IQCC components
+    "tomli>=2.0.1; python_version < '3.11'",
+    "quam-builder",
+    "qualibration-libs",
+    "xarray>=2024.7.0",
+    "plotly>=5.24.1",
+    "lmfit>=1.3.3",
+    "scipy>=1.13.1",
+    "qiskit-experiments>=0.9.0",
+    "tqdm>=4.67.1",
+    "ipykernel>=6.29.3,<7.0.0",
+    "more-itertools",
+    "pylatexenc",
+    "pytest>=8.3.5",
+    "qiskit==1.4.5",
+    "iqcc-cloud-client>=0.20.0",
+    "iqcc-qualibrate2cloud",
+    "betterproto>=2.0.0b7",
+    "questionary>=2.1.1",
+]
+
+[tool.black]
+line-length = 120
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+external = [
+    "quam-builder",
+    "qualibration-libs",
+]
+internal = [
+    "quam-builder-qolab",
+    "qualibration-libs-qolab",
+]
+
+[tool.uv]
+default-groups = ["external"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["qualibration_graphs/superconducting/calibrations", "qualibration_graphs/superconducting/quam_config", "qualibration_graphs/superconducting/calibration_utils"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.uv.sources]
+quam-builder = { git = "https://github.com/qua-platform/quam-builder.git", tag="v0.5.0" }#, branch = "release/nightly"}
+quam-builder-qolab = { git = "https://github.com/qolab-ai/quam-builder-qolab.git" }
+qualibration-libs = { git = "https://github.com/qua-platform/qualibration-libs.git", tag="v0.3.1"}
+qualibration-libs-qolab = { git = "https://github.com/qolab-ai/qualibration-libs-qolab.git" }

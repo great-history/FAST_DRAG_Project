@@ -1,0 +1,213 @@
+{
+    "created_at": "2026-12-18T04:07:01-06:00",
+    "metadata": {
+        "description": "\nPHASE ERROR AMPLIFICATION (DRAG-L)\nScan the total frame correction per X90, keeping amplitude and DRAG alpha fixed.\nChronological sequence: [X90, X90, -X90, -X90]^N, Y90.\nMinimize mean((s - target_probability)**2) over N >= 1. By default s is the\nunclipped IQ projection onto same-point reset/X180 references. Binary state\ndiscrimination remains available as a legacy mode. References triple the\nnumber of preparations/readouts; they do not measure leakage.\n\nPrerequisites: calibrated X90, drive frequency, reference X180, IQ readout and reset.\nPhase values are QUA oscillator-frame increments, not automatically the same sign\nas a QuTiP virtual-Z angle. Half the correction is applied before and half after\neach pulse, including the final Y90. Frames are reset for every shot.\nThe result is saved in qubit.extras[\"phase_correction_rad\"][operation]. Only these\nnew nodes consume it; ordinary xy.play() does not apply this correction.\n\nNode entry point in 1Q_calibrations; parameters, analysis and plotting live in\ncalibration_utils.phase_error_amplification.\nReference: https://arxiv.org/html/2402.17757v2#A7\n",
+        "run_start": "2026-12-18T04:05:29.601-06:00",
+        "run_end": "2026-12-18T04:07:01.332-06:00",
+        "type_of_execution": "node",
+        "status": "finished",
+        "name": "10c_phase_error_amplification",
+        "data_path": "2026-12-18/#19_10c_phase_error_amplification_040701"
+    },
+    "data": {
+        "parameters": {
+            "model": {
+                "multiplexed": false,
+                "use_state_discrimination": false,
+                "reset_type": "thermal",
+                "qubits": [
+                    "q1"
+                ],
+                "num_shots": 200,
+                "operation": "x90_DragFast",
+                "max_repetitions": 10,
+                "min_phase_rad": 0.0,
+                "max_phase_rad": 0.1,
+                "phase_step_rad": 0.0025,
+                "use_strict_timing": false,
+                "target_probability": 0.5,
+                "max_reference_deviation": 0.1,
+                "reference_operation": "x180",
+                "min_reference_snr": 5.0,
+                "update_state": true,
+                "simulate": false,
+                "simulation_duration_ns": 50000,
+                "use_waveform_report": true,
+                "timeout": 600,
+                "load_data_id": null
+            },
+            "schema": {
+                "additionalProperties": false,
+                "properties": {
+                    "multiplexed": {
+                        "default": false,
+                        "description": "Whether to play control pulses, readout pulses and active/thermal reset at the same time for all qubits (True)\nor to play the experiment sequentially for each qubit (False). Default is False.",
+                        "title": "Multiplexed",
+                        "type": "boolean"
+                    },
+                    "use_state_discrimination": {
+                        "default": false,
+                        "description": "False acquires same-point g/e IQ references; True uses legacy binary state loss.",
+                        "title": "Use State Discrimination",
+                        "type": "boolean"
+                    },
+                    "reset_type": {
+                        "default": "thermal",
+                        "enum": [
+                            "thermal",
+                            "active",
+                            "active_gef"
+                        ],
+                        "title": "Reset Type",
+                        "type": "string"
+                    },
+                    "qubits": {
+                        "anyOf": [
+                            {
+                                "items": {
+                                    "type": "string"
+                                },
+                                "type": "array"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "A list of qubit names which should participate in the execution of the node. Default is None.",
+                        "title": "Qubits"
+                    },
+                    "num_shots": {
+                        "default": 1000,
+                        "minimum": 1,
+                        "title": "Num Shots",
+                        "type": "integer"
+                    },
+                    "operation": {
+                        "default": "x90",
+                        "description": "Base calibrated +X90 operation; all axes use this same envelope.",
+                        "title": "Operation",
+                        "type": "string"
+                    },
+                    "max_repetitions": {
+                        "default": 20,
+                        "minimum": 1,
+                        "title": "Max Repetitions",
+                        "type": "integer"
+                    },
+                    "min_phase_rad": {
+                        "default": -0.3,
+                        "title": "Min Phase Rad",
+                        "type": "number"
+                    },
+                    "max_phase_rad": {
+                        "default": 0.3,
+                        "title": "Max Phase Rad",
+                        "type": "number"
+                    },
+                    "phase_step_rad": {
+                        "default": 0.01,
+                        "description": "Total per-pulse correction in radians; upper sweep bound is excluded.",
+                        "exclusiveMinimum": 0,
+                        "title": "Phase Step Rad",
+                        "type": "number"
+                    },
+                    "use_strict_timing": {
+                        "default": false,
+                        "title": "Use Strict Timing",
+                        "type": "boolean"
+                    },
+                    "target_probability": {
+                        "default": 0.5,
+                        "description": "Target reference-normalized IQ projection (or binary probability in legacy mode).",
+                        "maximum": 1,
+                        "minimum": 0,
+                        "title": "Target Probability",
+                        "type": "number"
+                    },
+                    "max_reference_deviation": {
+                        "default": 0.1,
+                        "description": "Maximum mean N=0 deviation from target; rejects failed single-Y90 references.",
+                        "exclusiveMaximum": 0.5,
+                        "exclusiveMinimum": 0,
+                        "title": "Max Reference Deviation",
+                        "type": "number"
+                    },
+                    "reference_operation": {
+                        "default": "x180",
+                        "description": "Calibrated pi pulse used only to prepare the excited IQ reference.",
+                        "title": "Reference Operation",
+                        "type": "string"
+                    },
+                    "min_reference_snr": {
+                        "default": 5.0,
+                        "description": "Minimum reference separation divided by uncertainty of the reference mean difference.",
+                        "exclusiveMinimum": 0,
+                        "title": "Min Reference Snr",
+                        "type": "number"
+                    },
+                    "update_state": {
+                        "default": false,
+                        "title": "Update State",
+                        "type": "boolean"
+                    },
+                    "simulate": {
+                        "default": false,
+                        "description": "Simulate the waveforms on the OPX instead of executing the program. Default is False.",
+                        "title": "Simulate",
+                        "type": "boolean"
+                    },
+                    "simulation_duration_ns": {
+                        "default": 50000,
+                        "description": "Duration over which the simulation will collect samples (in nanoseconds). Default is 50_000 ns.",
+                        "title": "Simulation Duration Ns",
+                        "type": "integer"
+                    },
+                    "use_waveform_report": {
+                        "default": true,
+                        "description": "Whether to use the interactive waveform report in simulation. Default is True.",
+                        "title": "Use Waveform Report",
+                        "type": "boolean"
+                    },
+                    "timeout": {
+                        "default": 120,
+                        "description": "Waiting time for the OPX resources to become available before giving up (in seconds). Default is 120 s.",
+                        "title": "Timeout",
+                        "type": "integer"
+                    },
+                    "load_data_id": {
+                        "anyOf": [
+                            {
+                                "type": "integer"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "default": null,
+                        "description": "Optional QUAlibrate node run index for loading historical data. Default is None.",
+                        "title": "Load Data Id"
+                    }
+                },
+                "title": "Parameters",
+                "type": "object"
+            }
+        },
+        "outcomes": {
+            "q1": "successful"
+        },
+        "quam": "./quam_state"
+    },
+    "id": 19,
+    "parents": [
+        18
+    ],
+    "patches": [
+        {
+            "op": "replace",
+            "path": "/quam/qubits/q1/extras/phase_correction_rad/x90_DragFast",
+            "value": 0.0475,
+            "old": 0.05000000000000021
+        }
+    ]
+}
