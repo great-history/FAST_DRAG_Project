@@ -251,6 +251,8 @@ Two hardware constraints also prevent a direct test at the simulated optimum. Fi
 \label{sec:future}
 The next experimental modules are therefore (i) a validated three-state discriminator that separates $g$, $e$, and $f$ populations, (ii) leakage RB that extracts leakage-sensitive decay in addition to computational-subspace EPC, and (iii) a higher-rate or predistorted waveform path that can test the simulated 8--11 ns regime without violating the amplitude limit. I also plan to test whether the FAST spectral-band boundaries, relative weights, and DRAG coefficient require manual adjustment or a limited experimental optimization. A single KKT solve gives the optimal coefficients for the specified quadratic objective, but the resulting pulse need not minimize measured gate error when the model omits microwave distortions or device drift. These design choices should therefore be refined using experimental feedback, with coefficients recomputed for each choice. A further extension is to optimize hardware-discretized IQ samples with gradient ascent pulse engineering (GRAPE)~\cite{grape}, including the 1-GSa/s sample period, amplitude bounds, and an estimated transfer function in the objective. This would address distortions that are absent from the finely sampled continuous-envelope calculation; it remains proposed work rather than a completed optimization.
 
+\noindent\textit{Code and data availability.} The project code, archived experimental data, simulation results, and analysis notebooks are available in Ref.~\cite{projectrepo}. The repository README provides installation and reproduction instructions; hardware nodes require an existing configured \texttt{qolab-start} installation.
+
 \appendix
 \section{Calibration principles and randomized benchmarking}
 \label{app:calibration_principles}
@@ -421,7 +423,7 @@ At 1 GSa/s, the state file provides approximately one sample per nanosecond. The
 \section*{Acknowledgments}
 I acknowledge substantial assistance from OpenAI Codex with developing and debugging simulation and calibration code, organizing results, and drafting and formatting this report.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 \bibitem{motzoi} F. Motzoi \textit{et al.}, Phys. Rev. Lett. \textbf{103}, 110501 (2009).
 \bibitem{hyyppa} E. Hyypp{\"a} \textit{et al.}, PRX Quantum \textbf{5}, 030353 (2024).
 \bibitem{magesan} E. Magesan, J. M. Gambetta, and J. Emerson, Phys. Rev. Lett. \textbf{106}, 180504 (2011).
@@ -431,5 +433,6 @@ I acknowledge substantial assistance from OpenAI Codex with developing and debug
 \bibitem{qutip} J. R. Johansson, P. D. Nation, and F. Nori, QuTiP 2: A Python framework for the dynamics of open quantum systems, Comput. Phys. Commun. \textbf{184}, 1234--1240 (2013), \href{https://doi.org/10.1016/j.cpc.2012.11.019}{doi:10.1016/j.cpc.2012.11.019}.
 \bibitem{grape} N. Khaneja, T. Reiss, C. Kehlet, T. Schulte-Herbr{\"u}ggen, and S. J. Glaser, Optimal control of coupled spin dynamics: design of NMR pulse sequences by gradient ascent algorithms, J. Magn. Reson. \textbf{172}, 296--305 (2005), \href{https://doi.org/10.1016/j.jmr.2004.11.004}{doi:10.1016/j.jmr.2004.11.004}.
 \bibitem{mckay2017} D. C. McKay, C. J. Wood, S. Sheldon, J. M. Chow, and J. M. Gambetta, Efficient $Z$ gates for quantum computing, Phys. Rev. A \textbf{96}, 022330 (2017), \href{https://doi.org/10.1103/PhysRevA.96.022330}{doi:10.1103/PhysRevA.96.022330}.
+\bibitem{projectrepo} FAST-DRAG Project, simulation code, calibration extensions, experimental data, and analysis notebooks (2026), \url{https://github.com/great-history/FAST_DRAG_Project}.
 \end{thebibliography}
 \end{document}

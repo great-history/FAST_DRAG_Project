@@ -1,8 +1,11 @@
 # FAST-DRAG and Cosine-DRAG Single-Qubit Control
 
-A Physics 763 final project comparing cosine DRAG and FAST-DRAG using QuTiP simulations and QoLab transmon experiments, including calibration, randomized benchmarking (RB), and the final report.
+This Physics 763 project studies FAST-DRAG following [Hyyppa et al., PRX Quantum 5, 030353 (2024)](https://doi.org/10.1103/PRXQuantum.5.030353), with cosine DRAG as a comparison. It has two parts:
 
-**This repository provides project-developed or modified extensions, not the complete `qolab-start` framework.** Upstream code remains attributed to its original authors; retain applicable notices when using modified files.
+- **QuTiP simulations:** pulse design, calibration, and gate-error/leakage calculations in `Phys763_Final_Project_QuTiP/`.
+- **QoLab experiments:** calibration and randomized benchmarking on a QoLab transmon. Project-developed or modified code is in `1Q_calibrations/` and `calibration_utils/`.
+
+The [final report](report/Phys763_FAST_DRAG_final_report.pdf), LaTeX source, and figures are in `report/`.
 
 ## Contents
 
@@ -18,40 +21,33 @@ The two root notebooks reproduce the experimental RB comparison (`Phys763_Experi
 
 ## Hardware setup
 
-First install and configure [qolab-start](https://github.com/qolaboration/qolab-start) following the [upstream documentation](https://start.docs.qolab.ai). Merge this project's files into the following locations, preserving subdirectories:
+An existing configured [qolab-start](https://github.com/qolaboration/qolab-start) installation is required. Merge the project extensions into these locations, preserving subdirectories and existing framework files:
 
 | Source | Destination inside `qolab-start` |
 |---|---|
 | `1Q_calibrations/` | `qualibration_graphs/superconducting/calibrations/1Q_calibrations/` |
 | `calibration_utils/` | `qualibration_graphs/superconducting/calibration_utils/` |
 
-Back up same-named files before merging; do not replace entire upstream directories. The nodes depend on upstream routines and the QUA/QUAM/QUAlibrate environment. Use your own authorized hardware configuration.
+The upstream framework is obtained separately; this repository contains project extensions and adaptations.
 
-**Q1-only snapshots:** Published `state.json` and `state_q1_*.json` retain only `qubits.q1`; other qubits and top-level configuration were removed. These are parameter records, **not loadable, complete hardware configurations**; references to omitted objects may remain. This reduction did not modify `wiring.json` or sanitize other archived files.
+## Reading the data
 
-## Offline analysis
+### QoLab experiments
 
-Use Python 3.12 with `requirements-offline.txt`. These pins describe the tested release environment, not necessarily the original acquisition environment. The inherited `pyproject.toml` and `uv.lock` concern the hardware environment.
+`Phys763_Final_Project_QoLab_DATA/` contains six archives named by pulse type (`cosine` or `fast`), duration (20, 28, or 32 ns), and date. Within each archive, `#...` folders identify individual calibration or RB runs.
 
-From the repository root, with [uv](https://docs.astral.sh/uv/) installed, run in PowerShell:
+- `figures.*.png`: saved plots for a quick overview.
+- `node.json` and `data.json`: run parameters, result metadata, and saved-file references.
+- `ds_raw.h5` and `ds_fit.h5`, where present: measured datasets and fitted results.
+- `quam_state/`: configuration snapshots. State JSON files retain only `qubits.q1` and cannot be loaded as complete hardware configurations; `wiring.json` was not modified.
 
-```powershell
-uv venv .venv-offline --python 3.12
-uv pip install --python .venv-offline/Scripts/python.exe -r requirements-offline.txt
-.\.venv-offline\Scripts\python.exe -m ipykernel install --user --name fast-drag-offline --display-name "FAST-DRAG offline (Python 3.12)"
-.\.venv-offline\Scripts\python.exe -m jupyterlab
-```
+### QuTiP simulations
 
-Select the **FAST-DRAG offline (Python 3.12)** kernel and run either root notebook from top to bottom. Preserve the directory structure and archived data. Figures and source tables are saved in `report/report_images/`, with additional RB outputs in `report/analysis/fig4_experimental_rb/`. No hardware access or new simulation sweep is needed.
+`Phys763_Final_Project_QuTiP/output/` groups results by pulse family, run type, and timestamp. In duration-scan folders:
 
-For new simulations, run notebooks with `Phys763_Final_Project_QuTiP/` as the working directory so local modules resolve.
+- `coarse_duration_summary.png`: overview of the scan.
+- `sweep_summary.pkl`: numerical summary across gate durations.
+- `calibration_results_tg_*.pkl`: results for individual gate durations.
+- `tg_*.log`, when present: execution logs.
 
-## Report and interpretation
-
-Read [the final report](report/Phys763_FAST_DRAG_final_report.pdf) for methods and results. To rebuild it, run `pdflatex -interaction=nonstopmode -halt-on-error Phys763_FAST_DRAG_final_report.tex` twice from `report/` using a LaTeX installation with REVTeX 4.2.
-
-Simulation single-gate errors and experimental RB-derived estimates are different metrics. Experimental squares show the lowest archived estimate per pulse type and duration; leakage is simulation-only. Simulated durations include 1 ns padding. Three-state readout and leakage RB remain future work.
-
-## Acknowledgments
-
-FAST-DRAG follows E. Hyypp? et al., *PRX Quantum* **5**, 030353 (2024), [doi:10.1103/PRXQuantum.5.030353](https://doi.org/10.1103/PRXQuantum.5.030353). This individual project received substantial assistance from Codex with programming, analysis, and report preparation. Literature figures are attributed in the report.
+Use the root duration-comparison notebook to read the selected scans and compare them with experiment.
